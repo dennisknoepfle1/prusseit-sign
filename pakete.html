@@ -106,14 +106,16 @@ main{position:relative;z-index:1;overflow-x:clip;max-width:1240px;margin:0 auto;
 .pk li.no i{background:transparent;border:1px solid var(--line-2)}
 .pk li b{font-weight:600}
 .pk .foot{margin-top:auto;padding-top:22px}
-/* Plus: dunkel wie Basis, nur mit roter Kante oben (bewusst dezent) */
-.pk.plus{border-color:rgba(227,0,27,.35)}
-.pk.plus::before{content:"";position:absolute;top:0;left:26px;right:26px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
-.pk.plus li i{background:rgba(227,0,27,.9);color:#fff}
-.pk.plus li.no i{background:transparent;color:inherit}
-.pk .ribbon{position:absolute;top:22px;right:22px;padding:5px 11px;border-radius:99px;border:1px solid rgba(227,0,27,.5);color:#FF8A96;font-family:var(--f-display);font-weight:700;letter-spacing:.12em;font-size:12px;text-transform:uppercase}
+/* Plus: hell, hervorgehoben (das wollen wir am meisten verkaufen) */
+.pk.plus{background:linear-gradient(180deg,#FFFFFF,#F3EFF0);color:#16131A;border:0;transform:translateY(-14px) scale(1.02);box-shadow:0 30px 80px rgba(227,0,27,.28),0 0 0 1px rgba(255,255,255,.4)}
+.pk.plus .tier,.pk.plus .claim,.pk.plus .price .pre{color:#6A6265}
+.pk.plus ul{border-color:#E6E1E2}
+.pk.plus li i{background:var(--red);color:#fff}
+.pk.plus .save{color:#1E7A4C}
+.pk.plus .save s{color:#8E8689}
+.pk .ribbon{position:absolute;top:22px;right:-38px;transform:rotate(35deg);background:linear-gradient(180deg,var(--red-hi),var(--red));color:#fff;font-family:var(--f-display);font-weight:700;letter-spacing:.14em;font-size:13px;padding:6px 46px;text-transform:uppercase;box-shadow:0 6px 16px rgba(227,0,27,.4)}
 /* Premium: Gold. Goldkante mit wanderndem Glanz, warmer Schimmer, goldene Preise und Häkchen */
-.pk.prem{border:0;transform:translateY(-12px);background:radial-gradient(130% 70% at 100% 0%,rgba(233,199,123,.30),transparent 55%),radial-gradient(90% 60% at 0% 100%,rgba(184,145,61,.16),transparent 60%),linear-gradient(180deg,#1B1610,#0C0A08);
+.pk.prem{border:0;background:radial-gradient(130% 70% at 100% 0%,rgba(233,199,123,.30),transparent 55%),radial-gradient(90% 60% at 0% 100%,rgba(184,145,61,.16),transparent 60%),linear-gradient(180deg,#1B1610,#0C0A08);
   box-shadow:0 34px 90px rgba(233,199,123,.20),0 0 0 1px rgba(233,199,123,.18),inset 0 1px 0 rgba(255,242,210,.25)}
 .pk.prem::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
   background:conic-gradient(from var(--ga,0deg),#6E5524,#E9C77B,#FFF2D2,#B8913D,#6E5524 40%,#E9C77B 70%,#6E5524);
@@ -179,7 +181,7 @@ main{position:relative;z-index:1;overflow-x:clip;max-width:1240px;margin:0 auto;
 .btn.block{width:100%}
 .btn.busy::after{content:"";width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
 .pk .btn{width:100%;min-height:54px}
-.pk.plus .btn{border-color:rgba(227,0,27,.55)}
+.pk.plus .btn{background:#16131A;color:#fff;border-color:#16131A}
 .pk.prem .btn{background:linear-gradient(180deg,#F3D98F,#C9A24E);border-color:transparent;color:#1B1408;font-weight:700;box-shadow:0 10px 30px rgba(233,199,123,.25)}
 
 /* ===== Konfigurator ===== */
@@ -357,7 +359,7 @@ body.authing .bar{display:none}
   .hero{grid-template-columns:1fr}
   .hero-r{align-items:flex-start}
   .pk-grid{grid-template-columns:1fr;gap:16px}
-  .pk.prem{transform:none}
+  .pk.plus{transform:none}
   .pk .claim{min-height:0}
   .tiles{grid-template-columns:1fr}
   .tile{min-height:0}
@@ -383,10 +385,12 @@ body.authing .bar{display:none}
 .pk .lc{display:flex;align-items:flex-end;gap:12px;margin-top:22px}
 .pk .lc b{font-family:var(--f-display);font-weight:800;font-size:clamp(64px,6.6vw,96px);line-height:.8;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .pk .lc span{font-family:var(--f-display);font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);line-height:1.05}
-.pk.plus .lc b{color:#fff}.pk.prem .lc span{color:rgba(233,199,123,.8)}.pk.basis .lc b{color:var(--muted)}
+.pk.plus .lc b{color:var(--red)}.pk.plus .lc span{color:#6A6265}.pk.prem .lc span{color:rgba(233,199,123,.8)}.pk.basis .lc b{color:var(--muted)}
 .pk .lm{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden}
 .pk .lm i{display:block;height:100%;width:0;border-radius:6px;background:var(--dim);transition:width 1.4s var(--ease-out) .7s}
+.pk.plus .lm{background:#E9E3E4}
 .pk.plus .lm i{background:linear-gradient(90deg,var(--red),var(--red-hi))}.pk.prem .lm{background:rgba(233,199,123,.14)}.pk.prem .lm i{background:linear-gradient(90deg,#B8913D,#FFF2D2,#E9C77B);box-shadow:0 0 12px rgba(233,199,123,.5)}
+.pk.plus li.no{color:#A8A0A2}.pk.plus li.no i{background:transparent;color:#B9B1B3;border:1px solid #DDD6D8}
 .pk li .n{margin-left:auto;font-family:var(--f-mono);font-size:13px;opacity:.6;padding-left:8px}
 .pk .allb{display:block;width:100%;margin-top:12px;background:none;border:0;color:inherit;font:600 15px var(--f-body);text-decoration:underline;text-underline-offset:4px;opacity:.7;cursor:pointer;min-height:40px}
 .ptscta{display:flex;justify-content:center;margin-top:40px;animation:rise .9s var(--ease-out) .75s backwards}
@@ -652,7 +656,7 @@ function renderStart(){
       const list = all.map(g => { const m = mine.find(x => x.k === g.k);
         return m ? `<li><i>${I.check}</i><span>${esc(g.t)}</span><span class="n">${m.pts.length}</span></li>` : `<li class="no"><i>${I.x}</i><span>${esc(g.t)}</span><span class="n">–</span></li>`; }).join("");
       return `<article class="pk ${pk.k === "premium" ? "prem" : pk.k}">
-        ${pk.k === "plus" ? '<span class="ribbon">Beliebt</span>' : pk.k === "premium" ? '<span class="crown">★ Premium</span>' : ""}
+        ${pk.k === "plus" ? '<span class="ribbon">Empfohlen</span>' : pk.k === "premium" ? '<span class="crown">★ Premium</span>' : ""}
         <span class="tier">${pk.tier}</span><h2>${pk.t}</h2><p class="claim">${pk.claim}</p>
         <div class="price"><span class="pre">${pk.k === "basis" ? "Aufpreis" : "Paketpreis"}</span><b data-price="${pk.k}">0 €</b></div>
         <div class="save" data-save="${pk.k}"></div>
