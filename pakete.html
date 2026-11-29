@@ -413,19 +413,19 @@ const CLASSES = [
 ];
 // p: fester Preis oder je Fahrzeugklasse
 const MODS = {
-  cert:    { t:"GW-Zertifikat", d:"122-Punkte-Check, Ölwechsel, neuer TÜV, Mängel aus dem Check behoben, Zertifikat", p:{ klein:399, mittel:549, ober:799 }, ic:"shield" },
+  cert:    { t:"GW-Zertifikat", d:"122-Punkte-Check, Ölwechsel, neuer TÜV, Mängel aus dem Check behoben, Zertifikat", p:{ klein:400, mittel:550, ober:800 }, ic:"shield" },
   // part:"cert" = steckt im Zertifikat (und damit in Plus/Premium); für Basis-Kunden einzeln buchbar
-  tuev:    { t:"Neue HU/AU", d:"Frischer TÜV: Hauptuntersuchung mit Abgasuntersuchung", p:169, part:"cert", ic:"gauge" },
+  tuev:    { t:"Neue HU/AU", d:"Frischer TÜV: Hauptuntersuchung mit Abgasuntersuchung", p:170, part:"cert", ic:"gauge" },
   oil:     { t:"Service: Öl- und Filterwechsel", d:"Motoröl und Filter neu, Service im Serviceheft", p:250, part:"cert", ic:"drop" },
-  history: { t:"Auto History Plus", d:"CarVertical, Carfax und Gutachten zum Fahrzeug", p:149, ic:"doc" },
-  clean:   { t:"Endreinigung", d:"Innen und außen, glänzend zur Übergabe", p:149, ic:"spark" },
+  history: { t:"Auto History Plus", d:"CarVertical, Carfax und Gutachten zum Fahrzeug", p:150, ic:"doc" },
+  clean:   { t:"Endreinigung", d:"Innen und außen, glänzend zur Übergabe", p:150, ic:"spark" },
   winter:  { t:"Winterkompletträder", d:"Passend zum Fahrzeug, je nach Fahrzeugklasse", p:{ klein:350, mittel:550, ober:800 }, ic:"snow" },
   swap:    { t:"Räderwechsel auf Winter", d:"Wir ziehen die Winterräder zum Saisonwechsel auf", p:50, ic:"wrench" },
 };
 // Zulassung: genau eine Variante
 const REG = {
   zul:    { t:"Zulassung durch uns", d:"Wir melden das Fahrzeug für dich an", p:200, ic:"car" },
-  zulpak: { t:"Zulassungspaket", d:"Deutschlandweite Online-Zulassung inklusive Wunschkennzeichen", p:239, ic:"plate" },
+  zulpak: { t:"Zulassungspaket", d:"Deutschlandweite Online-Zulassung inklusive Wunschkennzeichen", p:240, ic:"plate" },
   zulbp:  { t:"Zulassung + Bereitstellungspaket", d:"Mit Warndreieck, Verbandsmaterial und Warnweste", p:280, ic:"kit" },
   self:   { t:"Kunde lässt selbst zu", d:"Bearbeitungsgebühr, weil die Abwicklung länger dauert", p:40, ic:"user" },
 };
@@ -434,9 +434,9 @@ const PACKS = [
     mods:[], reg:null, price:{ klein:0, mittel:0, ober:0 },
     base:["Prüfung sicherheitsrelevanter Teile","Straßensicherer Zustand","Zustand wird dokumentiert"] },
   { k:"plus", tier:"Zertifiziert", t:"Plus", claim:"Zertifiziert, mit Vorgeschichte, zugelassen und blitzsauber.",
-    mods:["cert","history","clean"], reg:"zulbp", price:{ klein:900, mittel:1000, ober:1250 } },
+    mods:["cert","history","clean"], reg:"zulbp", price:{ klein:899, mittel:999, ober:1249 } },
   { k:"premium", tier:"Zertifiziert · Premium", t:"Premium", claim:"Alles aus Plus und sorglos durch den Winter.",
-    mods:["cert","history","clean","winter","swap"], reg:"zulbp", price:{ klein:1200, mittel:1500, ober:1900 } },
+    mods:["cert","history","clean","winter","swap"], reg:"zulbp", price:{ klein:1199, mittel:1499, ober:1899 } },
 ];
 // Ist der Baustein m in dieser Liste enthalten, direkt oder als Teil des Zertifikats?
 const incl = (list, m) => list.includes(m) || (!!MODS[m]?.part && list.includes(MODS[m].part));
