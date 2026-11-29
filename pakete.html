@@ -141,6 +141,24 @@ main{position:relative;z-index:1;overflow-x:clip;max-width:1240px;margin:0 auto;
 .ref .no{color:var(--dim)}
 .ref tr.tot td{font-family:var(--f-display);font-weight:800;font-size:28px;padding-block:18px;font-variant-numeric:tabular-nums}
 .ref-scroll{overflow-x:auto}
+@media (min-width:760px){.ref-scroll{overflow:visible}}
+.ref{overflow:clip;scroll-margin-top:90px}
+.ref thead th{position:sticky;top:calc(75px + env(safe-area-inset-top,0px));z-index:2;background:#121214;padding-block:16px}
+.ref thead th.p{background:#2a1013}
+.ref thead th small{display:block;font-family:var(--f-body);font-size:12px;letter-spacing:0;text-transform:none;color:var(--dim);font-weight:500;margin-top:2px}
+.ref tr.gh td{padding-top:26px;padding-bottom:12px;border-top:1px solid var(--line-2);background:rgba(255,255,255,.035)}
+.ref tr.gh td.p{background:rgba(227,0,27,.1)}
+.ref tr.gh td:first-child b{font-family:var(--f-display);font-size:22px;letter-spacing:.02em;text-transform:uppercase}
+.ref tr.gh td:first-child small{margin-top:3px}
+.ref .inc{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--red);color:#fff}
+.ref .inc.g{background:rgba(233,199,123,.18);color:var(--gold)}
+.ref .inc.w{background:rgba(255,255,255,.1)}
+.ref tr.pt td{padding-block:9px;font-size:15px}
+.ref tr.pt td:first-child{color:rgba(255,255,255,.86)}
+.ref tr.pt td:first-child em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--dim);font-size:12px;margin-right:12px}
+.ref tr.pt .yes{width:24px;height:24px;border-radius:8px}
+.ref tr.pt:hover td{background:rgba(255,255,255,.03)}
+@media (max-width:760px){.ref thead th{position:static}.ref th,.ref td{padding:10px 8px}.ref th:first-child,.ref td:first-child{padding-left:14px}.ref thead th{font-size:15px}.ref tr.pt td{font-size:13px}.ref .inc{font-size:10px;padding:3px 7px}}
 
 .cta{display:flex;justify-content:center;margin-top:34px;animation:rise .9s var(--ease-out) .9s backwards}
 
@@ -492,10 +510,10 @@ body.authing .bar{display:none}
 
     <div class="ptscta"><button id="mxGo"><b id="mxN">0</b><span>Leistungen im Vergleich<small>Was steckt in Basis, Plus und Premium? Alles einzeln.</small></span></button></div>
 
-    <div class="ref">
+    <div class="ref" id="ref">
       <div class="ref-h">
-        <div><span class="eyebrow">Referenzrahmen</span><h3 style="margin-top:10px">Was steckt wo drin?</h3></div>
-        <p>Alle Leistungen einzeln gerechnet und im Paket. Im Paket zahlst du deutlich weniger.</p>
+        <div><span class="eyebrow">Referenzrahmen · alles einzeln</span><h3 style="margin-top:10px"><span id="refN">0</span> Leistungen im Vergleich</h3></div>
+        <p>Jede Zeile ist eine Leistung, die wir am Fahrzeug erbringen, bevor du losfährst. Ein Häkchen heißt: im Paket enthalten.</p>
       </div>
       <div class="ref-scroll"><table id="refT"></table></div>
     </div>
@@ -652,24 +670,27 @@ function renderStart(){
   renderRef();
 }
 function renderRef(){
-  const c = S.cls, cell = (pk, inc, cls) => `<td class="${pk === "plus" ? "p" : ""}">${inc ? `<span class="yes ${pk === "premium" ? "g" : pk === "basis" ? "w" : ""}">${I.check.replace("<svg", '<svg width="15" height="15"')}</span>` : (cls || '<span class="no">–</span>')}</td>`;
-  const has = m => PACKS.map(p => +(REG[m] ? p.reg === m : incl(p.mods, m)));
-  const SUB = { cert:"122-Punkte-Check, Öl, TÜV, Zertifikat", tuev:"Hauptuntersuchung mit Abgasuntersuchung", history:"CarVertical, Carfax, Gutachten",
-    zulbp:"Warndreieck, Verbandsmaterial, Warnweste", zulpak:"Online-Zulassung mit Wunschkennzeichen", winter:"je nach Fahrzeugklasse" };
-  const rows = [
-    ["Prüfung sicherheitsrelevanter Teile", null, [1,1,1]],
-    ["Zustand dokumentiert, straßensicher", null, [1,1,1]],
-    ...["cert","tuev","oil","history","zulpak","zulbp","clean","winter","swap"].filter(m => m !== "zulpak" || PACKS.some(p => p.reg === "zulpak"))
-      .map(m => [(MODS[m] || REG[m]).t, SUB[m] || null, has(m), m]),
-  ];
-  const ks = ["basis","plus","premium"];
-  let h = `<thead><tr><th></th>${PACKS.map(p => `<th class="${p.k === "plus" ? "p" : ""}">${p.t}</th>`).join("")}</tr></thead><tbody>`;
-  for (const [t, d, inc, m] of rows){
-    const price = m ? eur(MODS[m] ? pOf(MODS[m], c) : REG[m].p) : null;
-    h += `<tr><td>${t}${d ? `<small>${d}</small>` : ""}</td>${ks.map((k, i) => cell(k, inc[i], price && !inc[i] ? `<span class="opt">+ ${price}</span>` : null)).join("")}</tr>`;
+  // Der lange Referenzrahmen: jede einzelne Leistung als eigene Zeile, gruppiert nach Baustein.
+  const c = S.cls, ks = PACKS.map(p => p.k), sets = PACKS.map(p => groupsFor({ pack:p.k }).map(g => g.k));
+  const tone = ["w", "", "g"], pc = i => ks[i] === "plus" ? "p" : "";
+  const yes = i => `<span class="yes ${tone[i]}">${I.check.replace("<svg", '<svg width="14" height="14"')}</span>`;
+  const price = k => MODS[k] ? eur(pOf(MODS[k], c)) : REG[k] ? eur(REG[k].p) : null;
+  const all = groupsFor({ pack:"premium" }), total = all.reduce((s, g) => s + g.pts.length, 0);
+  let h = `<thead><tr><th>${total} Leistungen</th>${PACKS.map((p, i) => `<th class="${pc(i)}">${esc(p.t)}<small>${packCount(p.k)} Leistungen</small></th>`).join("")}</tr></thead><tbody>`;
+  let n = 0;
+  for (const g of all){
+    const opt = price(g.k);
+    h += `<tr class="gh"><td><b>${esc(g.t)}</b><small>${g.pts.length} Leistungen${opt ? ` · einzeln ${opt}` : ""}</small></td>${sets.map((st, i) =>
+      `<td class="${pc(i)}">${st.includes(g.k) ? `<span class="inc ${tone[i]}">inklusive</span>` : opt && ks[i] === "basis" ? `<span class="opt">+ ${opt}</span>` : '<span class="no">nicht enthalten</span>'}</td>`).join("")}</tr>`;
+    for (const pt of g.pts){
+      n++;
+      h += `<tr class="pt"><td><em>${String(n).padStart(2, "0")}</em>${esc(pt)}</td>${sets.map((st, i) => `<td class="${pc(i)}">${st.includes(g.k) ? yes(i) : '<span class="no">–</span>'}</td>`).join("")}</tr>`;
+    }
   }
-  h += `<tr class="tot"><td style="font-family:var(--f-body);font-size:16px;font-weight:600">Paketpreis <small>${CLASSES.find(x => x.k === c).t}</small></td>${PACKS.map(p => `<td class="${p.k === "plus" ? "p" : ""}">${p.k === "basis" ? "0 €" : eur(p.price[c])}</td>`).join("")}</tr></tbody>`;
+  h += `<tr class="tot"><td style="font-family:var(--f-body);font-size:16px;font-weight:600">Leistungen gesamt</td>${PACKS.map((p, i) => `<td class="${pc(i)}">${packCount(p.k)}</td>`).join("")}</tr>`;
+  h += `<tr class="tot"><td style="font-family:var(--f-body);font-size:16px;font-weight:600">Paketpreis <small>${CLASSES.find(x => x.k === c).t}</small></td>${PACKS.map((p, i) => `<td class="${pc(i)}">${p.k === "basis" ? "0 €" : eur(p.price[c])}</td>`).join("")}</tr></tbody>`;
   $("#refT").innerHTML = h;
+  $("#refN").textContent = total;
 }
 
 /* ================= Konfigurator ================= */
@@ -799,20 +820,7 @@ function openWall(sel, { customer } = {}){
   $("#wN").dataset.n = 0; countN($("#wN"), n, 1100);
   if (customer) countTo($("#ptsIn .wprice b"), calc().total);
 }
-function openMatrix(){
-  const c = S.cls, all = groupsFor({ pack:"premium" }), sets = PACKS.map(p => groupsFor({ pack:p.k }).map(g => g.k));
-  const cell = (i, has) => `<span>${has ? ck(["w", "", "g"][i]) : '<i class="o"></i>'}</span>`;
-  let h = `<span class="eyebrow">Der Vergleich · ${esc(CLASSES.find(x => x.k === c).t)}</span><h1>Was steckt <span class="acc">drin?</span></h1>
-    <p class="lede">Jedes Häkchen ist eine Leistung, die wir an deinem Fahrzeug erbringen, bevor du losfährst.</p>
-    <div class="mx"><div class="mx-r mx-h"><span></span>${PACKS.map((p, i) => `<b class="${["", "p", "g"][i]}">${esc(p.t)}<small>${p.k === "basis" ? "0 €" : eur(p.price[c])}</small></b>`).join("")}</div>`;
-  for (const g of all){
-    h += `<div class="mx-g"><h4>${esc(g.t)}</h4><span>${g.pts.length} LEISTUNGEN</span></div>`;
-    g.pts.forEach(pt => h += `<div class="mx-r"><div>${esc(pt)}</div>${sets.map((st, i) => cell(i, st.includes(g.k))).join("")}</div>`);
-  }
-  h += `<div class="mx-r mx-f"><span>Leistungen gesamt</span>${PACKS.map((p, i) => `<b class="${["", "p", "g"][i]}">${packCount(p.k)}</b>`).join("")}</div></div>`;
-  ptsOpen(h, false);
-}
-$("#mxGo").onclick = openMatrix;
+$("#mxGo").onclick = () => $("#ref").scrollIntoView({ behavior:"smooth", block:"start" });
 $("#cfReset").onclick = () => { S.cls = "mittel"; S.extra.clear(); $("#cfKd").value = ""; $("#cfFz").value = ""; $("#cfGuess").hidden = true; S.clsManual = false;
   Object.assign(OFFER, { id:null, sig:null, dirty:false, msg:"" }); pickPack("plus"); window.scrollTo({ top:0, behavior:"smooth" }); };
 
