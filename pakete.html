@@ -434,9 +434,9 @@ const PACKS = [
     mods:[], reg:null, price:{ klein:0, mittel:0, ober:0 },
     base:["Prüfung sicherheitsrelevanter Teile","Straßensicherer Zustand","Zustand wird dokumentiert"] },
   { k:"plus", tier:"Zertifiziert", t:"Plus", claim:"Zertifiziert, mit Vorgeschichte, zugelassen und blitzsauber.",
-    mods:["cert","history","clean"], reg:"zulbp", price:{ klein:899, mittel:999, ober:1249 } },
+    mods:["cert","history","clean"], reg:"zulbp", price:{ klein:900, mittel:1000, ober:1250 } },
   { k:"premium", tier:"Zertifiziert · Premium", t:"Premium", claim:"Alles aus Plus und sorglos durch den Winter.",
-    mods:["cert","history","clean","winter","swap"], reg:"zulbp", price:{ klein:1199, mittel:1499, ober:1899 } },
+    mods:["cert","history","clean","winter","swap"], reg:"zulbp", price:{ klein:1200, mittel:1500, ober:1900 } },
 ];
 // Ist der Baustein m in dieser Liste enthalten, direkt oder als Teil des Zertifikats?
 const incl = (list, m) => list.includes(m) || (!!MODS[m]?.part && list.includes(MODS[m].part));
