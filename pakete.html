@@ -251,6 +251,60 @@ main{position:relative;z-index:1;overflow-x:clip;max-width:1240px;margin:0 auto;
 .show-tot .sv{color:var(--ok);font-weight:600;margin-top:8px;text-transform:none;letter-spacing:0;font-size:16px}
 .show-x{position:absolute;top:18px;right:18px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line-2);background:rgba(0,0,0,.3);color:#fff;cursor:pointer;font-size:22px;z-index:2}
 
+/* Kunde und Fahrzeug */
+.who{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.guess{margin-top:10px;font-size:15px;color:var(--muted);animation:rise .4s var(--ease-out) backwards}
+.guess b{color:var(--ink)}
+.guess button{margin-left:8px;border:1px solid var(--line-2);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer;font-weight:600}
+.sum .acts .btn.dark{background:#16131A;color:#fff;border-color:#16131A}
+.sum .acts .btn:disabled{opacity:.55;cursor:default}
+.sum .toast{background:#E4F4EB;color:#1E7A4C}
+.sum .toast.err{background:#FDE8EA;color:#B30016}
+
+/* Gespeicherte Pakete */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:rgba(5,4,4,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);animation:fade .3s ease}
+.modal-in{position:relative;width:100%;max-width:720px;max-height:calc(100dvh - 48px);overflow-y:auto;border-radius:26px;padding:30px;background:linear-gradient(180deg,#151213,#0B0A0A);border:1px solid var(--line-2);animation:rise .5s var(--ease-out) backwards}
+.so{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.so .tx{flex:1;min-width:0}
+.so .tx b{display:block;font-size:18px}
+.so .tx small{color:var(--muted)}
+.so .pr{font-family:var(--f-display);font-weight:800;font-size:24px;white-space:nowrap}
+.so .btn{min-height:44px;padding:0 14px;font-size:15px}
+
+/* Showroom: Präsentation in Dauerschleife */
+.sr{position:fixed;inset:0;z-index:80;background:#050404;overflow:hidden;cursor:pointer;animation:fade .6s ease}
+.sr-bg{position:absolute;inset:-30%;background:radial-gradient(40vmax 40vmax at 20% 20%,rgba(227,0,27,.35),transparent 60%),radial-gradient(40vmax 40vmax at 85% 90%,rgba(227,0,27,.22),transparent 60%);animation:drift 14s ease-in-out infinite}
+.sr-slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:6vh 7vw 14vh}
+.sr-slide > *{animation:rise 1s var(--ease-out) backwards}
+.sr-slide > *:nth-child(2){animation-delay:.15s}.sr-slide > *:nth-child(3){animation-delay:.3s}.sr-slide > *:nth-child(4){animation-delay:.45s}.sr-slide > *:nth-child(5){animation-delay:.6s}
+.sr h1{font-size:clamp(64px,11vw,170px);line-height:.88}
+.sr h1.gold{background:linear-gradient(180deg,#FFF2D2,#E9C77B 55%,#B8913D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sr .k{font-family:var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--red-hi);font-size:clamp(13px,1.4vw,18px);margin-bottom:18px}
+.sr .k.gold{color:var(--gold)}
+.sr p.l{font-size:clamp(20px,2.4vw,32px);color:var(--muted);max-width:900px;margin-top:22px}
+.sr ul{list-style:none;padding:0;margin:30px 0 0;display:flex;flex-wrap:wrap;gap:12px 14px;max-width:1100px}
+.sr li{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line-2);font-size:clamp(16px,1.7vw,22px);font-weight:600}
+.sr li i{width:24px;height:24px;border-radius:8px;background:var(--red);display:grid;place-items:center;color:#fff}
+.sr li i svg{width:14px;height:14px}
+.sr .pp{margin-top:34px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.sr .pp span{color:var(--muted);font-size:clamp(16px,1.6vw,22px);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.sr .pp b{font-family:var(--f-display);font-weight:800;font-size:clamp(70px,9vw,140px);line-height:.85}
+.sr .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;margin-top:40px}
+.sr .trio div{border-radius:24px;padding:26px;border:1px solid var(--line-2);background:rgba(255,255,255,.04)}
+.sr .trio div.p{background:#fff;color:#16131A}
+.sr .trio b{display:block;font-family:var(--f-display);font-weight:800;font-size:clamp(34px,4vw,60px);text-transform:uppercase}
+.sr .trio em{font-style:normal;font-family:var(--f-display);font-weight:800;font-size:clamp(28px,3vw,46px)}
+.sr .trio small{display:block;color:var(--muted);margin-top:6px;font-size:16px}
+.sr .trio div.p small{color:#6A6265}
+.sr-foot{position:absolute;left:7vw;right:7vw;bottom:5vh;display:flex;align-items:center;gap:20px;color:var(--dim);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.sr-foot img{height:34px}
+.sr-dots{display:flex;gap:8px;margin-left:auto;margin-right:16px}
+.sr-dots i{width:34px;height:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden;position:relative}
+.sr-dots i.on::after{content:"";position:absolute;inset:0;background:var(--red);transform-origin:left;animation:bar var(--d,7s) linear forwards}
+.sr-dots i.done{background:rgba(255,255,255,.5)}
+@keyframes bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (max-width:700px){.who{grid-template-columns:1fr}.sr .trio{grid-template-columns:1fr}.sr-foot span{display:none}}
+
 /* Anmeldung */
 .authwrap{min-height:calc(100dvh - 140px);display:grid;place-items:center}
 .auth{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:24px}
@@ -309,6 +363,7 @@ body.authing .bar{display:none}
       <button data-v="vConf" aria-pressed="false">Konfigurator</button>
     </div>
     <div class="user" id="userBar" hidden>
+      <button class="barbtn" id="showroomGo" title="Präsentation in Dauerschleife">Showroom</button>
       <a class="barbtn lnk" id="toSign" href="./" hidden>Verträge</a>
       <a class="barbtn lnk" id="toDel" href="auslieferung.html" hidden>Auslieferung</a>
       <span class="av-sm" id="userAv" aria-hidden="true"></span>
@@ -373,17 +428,23 @@ body.authing .bar{display:none}
   <section id="vConf" hidden>
     <div class="cf-h">
       <div><span class="eyebrow">Konfigurator</span><h1>Dein <span class="acc">Paket.</span></h1></div>
-      <button class="btn" id="cfReset">Neu beginnen</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="cfSaved">Gespeicherte Pakete</button><button class="btn" id="cfReset">Neu beginnen</button></div>
     </div>
     <div class="cf">
       <div>
-        <div class="step"><div class="step-h"><span class="n">1</span><h3>Fahrzeugklasse</h3><span class="sub">bestimmt Zertifikat und Winterräder</span></div>
+        <div class="step"><div class="step-h"><span class="n">1</span><h3>Kunde und Fahrzeug</h3><span class="sub">für die Paketvereinbarung im Kaufvertrag</span></div>
+          <div class="who">
+            <label class="fld"><span>Kunde</span><input id="cfKd" autocomplete="off" placeholder="Vor- und Nachname"></label>
+            <label class="fld"><span>Fahrzeug</span><input id="cfFz" autocomplete="off" placeholder="z. B. VW Golf 1.5 TSI"></label>
+          </div>
+          <p class="guess" id="cfGuess" hidden></p></div>
+        <div class="step"><div class="step-h"><span class="n">2</span><h3>Fahrzeugklasse</h3><span class="sub">bestimmt Zertifikat und Winterräder</span></div>
           <div class="tiles" id="cfCls"></div></div>
-        <div class="step" style="animation-delay:.08s"><div class="step-h"><span class="n">2</span><h3>Paket</h3></div>
+        <div class="step" style="animation-delay:.08s"><div class="step-h"><span class="n">3</span><h3>Paket</h3></div>
           <div class="tiles" id="cfPk"></div></div>
-        <div class="step" style="animation-delay:.16s"><div class="step-h"><span class="n">3</span><h3>Zulassung</h3></div>
+        <div class="step" style="animation-delay:.16s"><div class="step-h"><span class="n">4</span><h3>Zulassung</h3></div>
           <div class="mods" id="cfReg"></div></div>
-        <div class="step" style="animation-delay:.24s"><div class="step-h"><span class="n">4</span><h3>Bausteine</h3><span class="sub">einzeln dazu oder im Paket inklusive</span></div>
+        <div class="step" style="animation-delay:.24s"><div class="step-h"><span class="n">5</span><h3>Bausteine</h3><span class="sub">einzeln dazu oder im Paket inklusive</span></div>
           <div class="mods" id="cfMods"></div></div>
       </div>
       <aside class="sum" id="sum" aria-live="polite"></aside>
@@ -392,8 +453,17 @@ body.authing .bar{display:none}
 </main>
 
 <div class="show" id="show" hidden></div>
+<div class="modal" id="saved" hidden><div class="modal-in"><button class="show-x" id="savedX" aria-label="Schließen">×</button>
+  <span class="eyebrow">Gespeichert</span><h2 style="font-size:40px;margin:10px 0 6px">Offene Pakete</h2>
+  <p class="muted" style="margin-bottom:16px">Noch keinem Kaufvertrag zugeordnet. Beim Kaufvertrag wählst du das passende Paket aus.</p>
+  <div id="savedList"></div></div></div>
+<div class="sr" id="sr" hidden aria-label="Showroom, zum Beenden antippen">
+  <div class="sr-bg"></div><div class="sr-slide" id="srSlide"></div>
+  <div class="sr-foot"><img src="logo-white.webp" alt="Autowelt Prusseit"><div class="sr-dots" id="srDots"></div><span>Zum Beenden antippen</span></div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="pakete-data.js"></script>
 <script>
 "use strict";
 const $ = q => document.querySelector(q);
@@ -404,39 +474,8 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&l
 const initials = n => (n||"?").split(/[\s.@]+/).filter(Boolean).slice(0,2).map(w => w[0].toUpperCase()).join("");
 const eur = n => new Intl.NumberFormat("de-DE").format(n) + " €";
 
-/* ================= Preise und Pakete =================
-   Alles hier an einer Stelle, damit Preise schnell angepasst werden können. */
-const CLASSES = [
-  { k:"klein",  t:"Kleinwagen",   ex:"z. B. VW Polo, Opel Corsa" },
-  { k:"mittel", t:"Mittelklasse", ex:"z. B. BMW 3er, Audi A4" },
-  { k:"ober",   t:"Oberklasse",   ex:"z. B. Mercedes E-Klasse, BMW 5er" },
-];
-// p: fester Preis oder je Fahrzeugklasse
-const MODS = {
-  cert:    { t:"GW-Zertifikat", d:"122-Punkte-Check, Ölwechsel, neuer TÜV, Mängel aus dem Check behoben, Zertifikat", p:{ klein:400, mittel:550, ober:800 }, ic:"shield" },
-  // part:"cert" = steckt im Zertifikat (und damit in Plus/Premium); für Basis-Kunden einzeln buchbar
-  tuev:    { t:"Neue HU/AU", d:"Frischer TÜV: Hauptuntersuchung mit Abgasuntersuchung", p:170, part:"cert", ic:"gauge" },
-  oil:     { t:"Service: Öl- und Filterwechsel", d:"Motoröl und Filter neu, Service im Serviceheft", p:250, part:"cert", ic:"drop" },
-  history: { t:"Auto History Plus", d:"CarVertical, Carfax und Gutachten zum Fahrzeug", p:150, ic:"doc" },
-  clean:   { t:"Endreinigung", d:"Innen und außen, glänzend zur Übergabe", p:150, ic:"spark" },
-  winter:  { t:"Winterkompletträder", d:"Passend zum Fahrzeug, je nach Fahrzeugklasse", p:{ klein:350, mittel:550, ober:800 }, ic:"snow" },
-  swap:    { t:"Räderwechsel auf Winter", d:"Wir ziehen die Winterräder zum Saisonwechsel auf", p:50, ic:"wrench" },
-};
-// Zulassung: genau eine Variante
-const REG = {
-  zulpak: { t:"Zulassungspaket", d:"Deutschlandweite Online-Zulassung inklusive Wunschkennzeichen", p:240, ic:"plate" },
-  zulbp:  { t:"Zulassung + Bereitstellungspaket", d:"Mit Warndreieck, Verbandsmaterial und Warnweste", p:280, ic:"kit" },
-  self:   { t:"Kunde lässt selbst zu", d:"Bearbeitungsgebühr, weil die Abwicklung länger dauert", p:40, ic:"user" },
-};
-const PACKS = [
-  { k:"basis", tier:"Ohne Zertifikat", t:"Basis", claim:"Das Fahrzeug, wie es ist. Geprüft und straßensicher.",
-    mods:[], reg:null, price:{ klein:0, mittel:0, ober:0 },
-    base:["Prüfung sicherheitsrelevanter Teile","Straßensicherer Zustand","Zustand wird dokumentiert"] },
-  { k:"plus", tier:"Zertifiziert", t:"Plus", claim:"Zertifiziert, mit Vorgeschichte, zugelassen und blitzsauber.",
-    mods:["cert","history","clean"], reg:"zulbp", price:{ klein:899, mittel:999, ober:1249 } },
-  { k:"premium", tier:"Zertifiziert · Premium", t:"Premium", claim:"Alles aus Plus und sorglos durch den Winter.",
-    mods:["cert","history","clean","winter","swap"], reg:"zulbp", price:{ klein:1199, mittel:1499, ober:1899 } },
-];
+/* Preise und Pakete: pakete-data.js */
+const { CLASSES, MODS, REG, PACKS, applyConfig } = PKD;
 // Ist der Baustein m in dieser Liste enthalten, direkt oder als Teil des Zertifikats?
 const incl = (list, m) => list.includes(m) || (!!MODS[m]?.part && list.includes(MODS[m].part));
 const pOf = (x, c) => typeof x.p === "number" ? x.p : x.p[c];
@@ -499,9 +538,11 @@ function renderStart(){
       const list = pk.k === "basis"
         ? pk.base.map(x => `<li><i>${I.check}</i><span>${x}</span></li>`).join("") +
           ["Kein 122-Punkte-Check","Kein Zertifikat","Neuer TÜV und Ölservice nur gegen Aufpreis"].map(x => `<li class="no"><i>${I.x}</i><span>${x}</span></li>`).join("")
-        : (pk.k === "premium" ? `<li><i>${I.check}</i><span><b>Alles aus Plus</b></span></li>` : "") +
-          (pk.k === "premium" ? ["winter","swap"] : pk.mods).map(m => `<li><i>${I.check}</i><span><b>${MODS[m].t}</b><br><small style="opacity:.7">${MODS[m].d}</small></span></li>`).join("") +
-          (pk.k === "plus" ? `<li><i>${I.check}</i><span><b>${REG[pk.reg].t}</b><br><small style="opacity:.7">${REG[pk.reg].d}</small></span></li>` : "");
+        : (() => { const prev = PACKS[PACKS.indexOf(pk) - 1], up = prev && prev.k !== "basis";
+            const mine = up ? pk.mods.filter(m => !prev.mods.includes(m)) : pk.mods;
+            const li = x => `<li><i>${I.check}</i><span><b>${x.t}</b><br><small style="opacity:.7">${x.d}</small></span></li>`;
+            return (up ? `<li><i>${I.check}</i><span><b>Alles aus ${prev.t}</b></span></li>` : "") + mine.map(m => li(MODS[m])).join("")
+              + (pk.reg && !(up && prev.reg === pk.reg) ? li(REG[pk.reg]) : ""); })();
       return `<article class="pk ${pk.k === "premium" ? "prem" : pk.k}">
         ${pk.k === "plus" ? '<span class="ribbon">Empfohlen</span>' : ""}
         <span class="tier">${pk.tier}</span><h2>${pk.t}</h2><p class="claim">${pk.claim}</p>
@@ -522,17 +563,14 @@ function renderStart(){
 }
 function renderRef(){
   const c = S.cls, cell = (pk, inc, cls) => `<td class="${pk === "plus" ? "p" : ""}">${inc ? `<span class="yes ${pk === "premium" ? "g" : pk === "basis" ? "w" : ""}">${I.check.replace("<svg", '<svg width="15" height="15"')}</span>` : (cls || '<span class="no">–</span>')}</td>`;
+  const has = m => PACKS.map(p => +(REG[m] ? p.reg === m : incl(p.mods, m)));
+  const SUB = { cert:"122-Punkte-Check, Öl, TÜV, Zertifikat", tuev:"Hauptuntersuchung mit Abgasuntersuchung", history:"CarVertical, Carfax, Gutachten",
+    zulbp:"Warndreieck, Verbandsmaterial, Warnweste", zulpak:"Online-Zulassung mit Wunschkennzeichen", winter:"je nach Fahrzeugklasse" };
   const rows = [
     ["Prüfung sicherheitsrelevanter Teile", null, [1,1,1]],
     ["Zustand dokumentiert, straßensicher", null, [1,1,1]],
-    [MODS.cert.t, "122-Punkte-Check, Öl, TÜV, Zertifikat", [0,1,1], "cert"],
-    [MODS.tuev.t, "Hauptuntersuchung mit Abgasuntersuchung", [0,1,1], "tuev"],
-    [MODS.oil.t, null, [0,1,1], "oil"],
-    [MODS.history.t, "CarVertical, Carfax, Gutachten", [0,1,1], "history"],
-    [REG.zulbp.t, "Warndreieck, Verbandsmaterial, Warnweste", [0,1,1], "zulbp"],
-    [MODS.clean.t, null, [0,1,1], "clean"],
-    [MODS.winter.t, "je nach Fahrzeugklasse", [0,0,1], "winter"],
-    [MODS.swap.t, null, [0,0,1], "swap"],
+    ...["cert","tuev","oil","history","zulpak","zulbp","clean","winter","swap"].filter(m => m !== "zulpak" || PACKS.some(p => p.reg === "zulpak"))
+      .map(m => [(MODS[m] || REG[m]).t, SUB[m] || null, has(m), m]),
   ];
   const ks = ["basis","plus","premium"];
   let h = `<thead><tr><th></th>${PACKS.map(p => `<th class="${p.k === "plus" ? "p" : ""}">${p.t}</th>`).join("")}</tr></thead><tbody>`;
@@ -554,11 +592,11 @@ function pickPack(k){
 function calc(){
   const c = S.cls, pk = PACKS.find(p => p.k === S.pack), lines = [];
   let total = pk.price[c], singleSum = 0;
-  if (pk.k !== "basis") lines.push({ t:"Paket " + pk.t, v:pk.price[c] });
-  for (const m of pk.mods) { lines.push({ t:MODS[m].t, inc:true }); singleSum += pOf(MODS[m], c); }
-  if (pk.reg){ lines.push({ t:REG[pk.reg].t, inc:true }); singleSum += REG[pk.reg].p; }
-  else if (S.reg){ lines.push({ t:REG[S.reg].t, v:REG[S.reg].p }); total += REG[S.reg].p; }
-  for (const m of Object.keys(MODS)) if (S.extra.has(m)){ const v = pOf(MODS[m], c); lines.push({ t:MODS[m].t, v }); total += v; }
+  if (pk.k !== "basis") lines.push({ k:"pack", t:"Paket " + pk.t, v:pk.price[c] });
+  for (const m of pk.mods) { lines.push({ k:m, t:MODS[m].t, inc:true, single:pOf(MODS[m], c) }); singleSum += pOf(MODS[m], c); }
+  if (pk.reg){ lines.push({ k:pk.reg, t:REG[pk.reg].t, inc:true, single:REG[pk.reg].p }); singleSum += REG[pk.reg].p; }
+  else if (S.reg){ lines.push({ k:S.reg, t:REG[S.reg].t, v:REG[S.reg].p }); total += REG[S.reg].p; }
+  for (const m of Object.keys(MODS)) if (S.extra.has(m)){ const v = pOf(MODS[m], c); lines.push({ k:m, t:MODS[m].t, v }); total += v; }
   const saving = pk.k === "basis" ? 0 : singleSum - pk.price[c];
   // Tipp: nächstes Paket wäre günstiger oder kaum teurer als das, was gerade einzeln gewählt ist
   let tip = null;
@@ -593,7 +631,7 @@ function renderConf(){
     <span class="tick">${I.check.replace("<svg", '<svg width="14" height="14"')}</span>
     <span class="car">${CAR[x.k].replace("<svg", '<svg height="34"')}</span><b>${x.t}</b><small>${x.ex}</small>
     <span class="tp">Zertifikat ${eur(MODS.cert.p[x.k])} · Winterräder ${eur(MODS.winter.p[x.k])}</span></button>`).join("");
-  $("#cfCls").querySelectorAll(".tile").forEach(b => b.onclick = () => { S.cls = b.dataset.c; renderStart(); renderConf(); });
+  $("#cfCls").querySelectorAll(".tile").forEach(b => b.onclick = () => { S.cls = b.dataset.c; S.clsManual = true; renderStart(); renderConf(); });
 
   $("#cfPk").innerHTML = PACKS.map(p => `<button class="tile pkt ${p.k === "premium" ? "prem" : ""}" data-p="${p.k}" aria-pressed="${p.k === S.pack}">
     ${p.k === "plus" ? '<span class="tag">Empfohlen</span>' : ""}
@@ -616,6 +654,7 @@ function renderConf(){
   renderSum();
 }
 function renderSum(){
+  if (OFFER.id) OFFER.dirty = OFFER.sig !== offerSig();
   const r = calc(), cl = CLASSES.find(x => x.k === S.cls), el = $("#sum");
   const prev = el.querySelector(".tot b");
   el.innerHTML = `<span class="k">Zusammenfassung</span>
@@ -624,11 +663,15 @@ function renderSum(){
     <div class="tot"><span>Gesamt</span><b data-v="${prev?.dataset.v || 0}">${eur(+(prev?.dataset.v || 0))}</b></div>
     ${r.saving > 0 ? `<div class="sv">Im Paket sparst du ${eur(r.saving)} gegenüber einzeln.</div>` : ""}
     ${r.tip ? `<div class="tip"><p>Mit <b>${r.tip.t}</b> bekommt der Kunde mehr für ${r.tip.diff <= 0 ? `<b>${eur(-r.tip.diff)} weniger</b>` : `nur <b>${eur(r.tip.diff)} mehr</b>`}.</p><button id="tipGo">${r.tip.btn || r.tip.t + " nehmen"}</button></div>` : ""}
-    <div class="acts"><button class="btn primary block" id="showGo">Dem Kunden zeigen</button><button class="btn ghost block" id="backStart">Zurück zur Paketübersicht</button></div>
-    <p class="note">Alle Preise inkl. MwSt. Die Auswahl wird nicht gespeichert und kommt nicht in den Vertrag.</p>`;
+    <div class="acts"><button class="btn primary block" id="showGo">Dem Kunden zeigen</button>
+      <button class="btn dark block" id="saveGo">${OFFER.id ? (OFFER.dirty ? "Änderung speichern" : "Gespeichert ✓") : "Für den Kaufvertrag speichern"}</button>
+      <button class="btn ghost block" id="backStart">Zurück zur Paketübersicht</button></div>
+    <p class="toast" id="saveMsg" ${OFFER.msg ? "" : "hidden"} style="margin-top:12px">${esc(OFFER.msg || "")}</p>
+    <p class="note">Alle Preise inkl. MwSt. Gespeichert wird das Paket beim Kaufvertrag zur Auswahl angeboten und dort vom Kunden mit unterschrieben.</p>`;
   countTo(el.querySelector(".tot b"), r.total);
   if (r.tip) $("#tipGo").onclick = r.tip.go;
   $("#showGo").onclick = showCustomer;
+  $("#saveGo").onclick = saveOffer; $("#saveGo").disabled = !!OFFER.id && !OFFER.dirty;
   $("#backStart").onclick = () => view("vStart");
 }
 function showCustomer(){
@@ -649,7 +692,111 @@ function showCustomer(){
   box.querySelector(".show-x").onclick = close;
   box.onclick = e => { if (e.target === box) close(); };
 }
-$("#cfReset").onclick = () => { S.cls = "mittel"; S.extra.clear(); pickPack("plus"); window.scrollTo({ top:0, behavior:"smooth" }); };
+$("#cfReset").onclick = () => { S.cls = "mittel"; S.extra.clear(); $("#cfKd").value = ""; $("#cfFz").value = ""; $("#cfGuess").hidden = true; S.clsManual = false;
+  Object.assign(OFFER, { id:null, sig:null, dirty:false, msg:"" }); pickPack("plus"); window.scrollTo({ top:0, behavior:"smooth" }); };
+
+/* ================= Fahrzeugklasse aus Marke und Modell ================= */
+// Reihenfolge zählt: zuerst Oberklasse, dann Kleinwagen, sonst Mittelklasse.
+const CLS_RULES = [
+  ["ober", /\b(e[- ]?klasse|s[- ]?klasse|cls|gle|gls|g[- ]?klasse|v[- ]?klasse|e ?\d{3}|s ?\d{3}|[5678]er|m5|x[567]|i[57x]|a[678]|s[678]|rs ?[67]|q[78]|e-tron gt|panamera|cayenne|taycan|touareg|phaeton|xc90|s90|v90|model ?[sx]|range rover|discovery|defender|maserati|bentley|amg gt|lexus ls|lexus rx)\b/i],
+  ["klein", /\b(polo|up!?|lupo|fox|corsa|adam|karl|fiesta|ka\+?|clio|twingo|zoe|208|108|c1|c3|aygo|yaris|i10|i20|picanto|rio|stonic|swift|ignis|micra|sandero|jazz|500|panda|punto|ibiza|mii|arona|fabia|citigo|kamiq|a1|mini|cooper|smart|fortwo|forfour|i3|mazda ?2|cx-?3|t-cross|juke|kona|captur|2008|ds3)\b/i],
+  ["mittel", /\b(golf|passat|arteon|touran|tiguan|t-roc|id\.? ?[3457]|a[345]|q[235]|[1234]er|x[1234]|i4|c[- ]?klasse|a[- ]?klasse|b[- ]?klasse|cla|gla|glb|glc|c ?\d{3}|a ?\d{3}|b ?\d{3}|octavia|superb|karoq|kodiaq|enyaq|leon|ateca|formentor|focus|mondeo|kuga|puma|astra|insignia|grandland|308|3008|408|508|5008|megane|kadjar|austral|qashqai|x-trail|tucson|i30|ioniq|sportage|ceed|niro|corolla|auris|c-hr|rav4|civic|cx-?[35]|mazda ?[36]|model ?[3y]|xc40|xc60|v60|s60)\b/i],
+];
+const guessCls = t => { for (const [c, re] of CLS_RULES){ const m = (t || "").match(re); if (m) return { c, hit:m[0] }; } return t && t.trim().length > 2 ? { c:"mittel", hit:null } : null; };
+let guessT = null;
+$("#cfFz").addEventListener("input", () => { clearTimeout(guessT); guessT = setTimeout(() => {
+  const g = guessCls($("#cfFz").value), el = $("#cfGuess");
+  if (!g){ el.hidden = true; return; }
+  const t = CLASSES.find(x => x.k === g.c).t;
+  if (!S.clsManual && S.cls !== g.c){ S.cls = g.c; renderStart(); renderConf(); }
+  el.hidden = false;
+  el.innerHTML = g.hit ? `Erkannt: <b>${esc(g.hit)}</b> → <b>${t}</b>` : `Nicht sicher erkannt, vorgeschlagen: <b>${t}</b>. Bitte unten prüfen.`;
+  markDirty();
+}, 350); });
+$("#cfKd").addEventListener("input", () => markDirty());
+
+/* ================= Paket speichern (für den Kaufvertrag) ================= */
+const OFFER = { id:null, sig:null, dirty:false, msg:"" };
+const offerSig = () => JSON.stringify([S.cls, S.pack, S.reg, [...S.extra].sort(), $("#cfKd").value.trim(), $("#cfFz").value.trim()]);
+function markDirty(){ if (!OFFER.id) return; const d = OFFER.sig !== offerSig(); if (d !== OFFER.dirty){ OFFER.dirty = d; OFFER.msg = ""; renderSum(); } }
+function offerRow(){
+  const r = calc(), c = S.cls, all = Object.assign({}, MODS, REG);
+  const items = r.lines.filter(l => l.k !== "pack").map(l => ({ k:l.k, t:l.t, d:all[l.k]?.d || "", price:l.inc ? null : l.v, single:l.single ?? null, inc:!!l.inc, deliver:all[l.k]?.deliver || null }));
+  // Teile des Zertifikats (HU/AU, Ölservice) erscheinen in der Auslieferung als eigene Punkte
+  const hasCert = items.some(i => i.k === "cert");
+  if (hasCert) for (const m of ["tuev","oil"]) if (!items.some(i => i.k === m)) items.push({ k:m, t:MODS[m].t, d:MODS[m].d, price:null, inc:true, part:true, deliver:MODS[m].deliver });
+  return { customer_name:$("#cfKd").value.trim(), vehicle:$("#cfFz").value.trim() || null, cls:c, pack:S.pack, reg:S.reg || null, extras:[...S.extra],
+    items, pack_price:r.pk.price[c], total:r.total, saving:r.saving };
+}
+async function saveOffer(){
+  const btn = $("#saveGo"), row = offerRow();
+  if (!row.customer_name){ $("#cfKd").focus(); $("#cfKd").scrollIntoView({ behavior:"smooth", block:"center" }); OFFER.msg = ""; return toastSum("Bitte oben den Namen des Kunden eintragen.", true); }
+  btn.disabled = true; btn.classList.add("busy");
+  try {
+    const q = OFFER.id ? sb.from("package_offers").update(row).eq("id", OFFER.id).select("id").single()
+                       : sb.from("package_offers").insert(row).select("id").single();
+    const { data, error } = await q; if (error) throw error;
+    Object.assign(OFFER, { id:data.id, sig:offerSig(), dirty:false, msg:"Gespeichert. Beim Kaufvertrag für " + row.customer_name + " kannst du das Paket jetzt auswählen." });
+    renderSum();
+  } catch(e){ btn.disabled = false; btn.classList.remove("busy"); toastSum("Speichern hat nicht geklappt: " + (e.message || e), true); }
+}
+function toastSum(t, err){ const m = $("#saveMsg"); if (!m) return; m.hidden = false; m.className = "toast" + (err ? " err" : ""); m.textContent = t; }
+async function openSaved(){
+  const box = $("#saved"), L = $("#savedList"); box.hidden = false; L.innerHTML = '<p class="muted">Wird geladen …</p>';
+  const { data, error } = await sb.from("package_offers").select("id,customer_name,vehicle,cls,pack,reg,extras,total,created_at,seller_id")
+    .eq("status", "open").order("created_at", { ascending:false }).limit(60);
+  if (error){ L.innerHTML = '<p class="toast err">' + esc(error.message) + '</p>'; return; }
+  if (!data.length){ L.innerHTML = '<p class="muted">Keine offenen Pakete.</p>'; return; }
+  const fmt = d => new Intl.DateTimeFormat("de-DE", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Berlin" }).format(new Date(d));
+  L.innerHTML = data.map(o => `<div class="so" data-id="${o.id}"><div class="tx"><b>${esc(o.customer_name)}</b><small>${esc(o.vehicle || "Fahrzeug offen")} · ${PACKS.find(p => p.k === o.pack)?.t || o.pack} · ${fmt(o.created_at)}</small></div>
+    <span class="pr">${eur(+o.total)}</span><button class="btn" data-a="open">Öffnen</button><button class="btn" data-a="del">Verwerfen</button></div>`).join("");
+  L.querySelectorAll(".so").forEach(el => { const o = data.find(x => x.id === el.dataset.id);
+    el.querySelector('[data-a="open"]').onclick = () => { box.hidden = true; loadOffer(o); };
+    el.querySelector('[data-a="del"]').onclick = async () => { const r = await sb.from("package_offers").update({ status:"cancelled" }).eq("id", o.id); if (!r.error){ el.remove(); if (OFFER.id === o.id) Object.assign(OFFER, { id:null, sig:null, dirty:false, msg:"" }); } }; });
+}
+function loadOffer(o){
+  S.cls = o.cls; S.pack = o.pack; S.reg = o.reg; S.extra = new Set(o.extras || []); S.clsManual = true;
+  $("#cfKd").value = o.customer_name; $("#cfFz").value = o.vehicle || "";
+  Object.assign(OFFER, { id:o.id, msg:"" }); OFFER.sig = offerSig(); OFFER.dirty = false;
+  view("vConf");
+}
+$("#cfSaved").onclick = openSaved;
+$("#savedX").onclick = () => $("#saved").hidden = true;
+$("#saved").onclick = e => { if (e.target.id === "saved") $("#saved").hidden = true; };
+
+/* ================= Showroom: Präsentation in Dauerschleife ================= */
+const SR = { i:0, t:null, lock:null, idle:null };
+function srSlides(){
+  const c = "mittel", ck = I.check;
+  const chips = list => `<ul>${list.map(x => `<li><i>${ck}</i>${esc(x)}</li>`).join("")}</ul>`;
+  const [ba, pl, pr] = PACKS;
+  const plusList = pl.mods.map(m => MODS[m].t).concat(pl.reg ? [REG[pl.reg].t] : []);
+  const premExtra = pr.mods.filter(m => !pl.mods.includes(m)).map(m => MODS[m].t);
+  return [
+    `<p class="k">Autowelt Prusseit · Dein Auto, dein Paket</p><h1>Gecheckt.<br>Startklar.<br><span class="acc">Sorglos.</span></h1><p class="l">Drei Pakete für deinen Gebrauchtwagen. Frag deinen Verkäufer.</p>`,
+    `<p class="k">${esc(pl.tier)} · Unsere Empfehlung</p><h1>${esc(pl.t)}</h1><p class="l">${esc(pl.claim)}</p>${chips(plusList)}<div class="pp"><span>ab</span><b>${eur(pl.price.klein)}</b></div>`,
+    `<p class="k gold">${esc(pr.tier)}</p><h1 class="gold">${esc(pr.t)}</h1><p class="l">${esc(pr.claim)}</p>${chips(["Alles aus " + pl.t, ...premExtra])}<div class="pp"><span>ab</span><b>${eur(pr.price.klein)}</b></div>`,
+    `<p class="k">122 Punkte</p><h1>Geprüft bis<br>ins <span class="acc">Detail.</span></h1><p class="l">Mit dem GW-Zertifikat: 122-Punkte-Check, Ölwechsel, neuer TÜV und alle Mängel aus dem Check behoben.</p>`,
+    `<p class="k">Basis · Plus · Premium</p><h1>Du <span class="acc">entscheidest.</span></h1><div class="trio">${PACKS.map(p => `<div class="${p.k === "plus" ? "p" : ""}"><b>${esc(p.t)}</b><em>${p.k === "basis" ? "0 €" : "ab " + eur(p.price.klein)}</em><small>${esc(p.claim)}</small></div>`).join("")}</div>`,
+  ];
+}
+function srShow(i){
+  const sl = srSlides(); SR.i = (i + sl.length) % sl.length;
+  const el = $("#srSlide"); el.innerHTML = sl[SR.i];
+  $("#srDots").innerHTML = sl.map((_, k) => `<i class="${k < SR.i ? "done" : k === SR.i ? "on" : ""}"></i>`).join("");
+  clearTimeout(SR.t); SR.t = setTimeout(() => srShow(SR.i + 1), 7000);
+}
+async function srStart(){
+  $("#sr").hidden = false; srShow(0);
+  try { SR.lock = await navigator.wakeLock?.request("screen"); } catch {}
+}
+function srStop(){ $("#sr").hidden = true; clearTimeout(SR.t); try { SR.lock?.release(); } catch {} SR.lock = null; idleArm(); }
+$("#showroomGo").onclick = srStart;
+$("#sr").onclick = srStop;
+document.addEventListener("visibilitychange", async () => { if (!document.hidden && !$("#sr").hidden) try { SR.lock = await navigator.wakeLock?.request("screen"); } catch {} });
+// Liegt das iPad 3 Minuten unbenutzt auf der Paketübersicht, startet der Showroom von selbst.
+function idleArm(){ clearTimeout(SR.idle); SR.idle = setTimeout(() => { if (me && !$("#vStart").hidden && $("#sr").hidden && $("#show").hidden && $("#saved").hidden) srStart(); }, 180000); }
+["pointerdown","keydown","scroll"].forEach(ev => addEventListener(ev, idleArm, { passive:true }));
 $("#toConf").onclick = () => view("vConf");
 
 /* ================= Ansichten ================= */
@@ -714,7 +861,9 @@ async function onSession(s){
   $("#toDel").hidden = !(admin || me.can_deliver);
   if (!(admin || me.can_packages)){ $("#tabs").hidden = true; view("vNo"); return; }
   $("#tabs").hidden = false;
-  view("vStart");
+  try { const { data:cfg } = await sb.from("package_config").select("data").maybeSingle(); applyConfig(cfg?.data); } catch(e){ console.warn("Preise", e); }
+  startBuilt = false;
+  view("vStart"); idleArm();
 }
 sb.auth.onAuthStateChange((_e, s) => setTimeout(() => onSession(s), 0));
 </script>

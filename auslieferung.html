@@ -581,9 +581,20 @@ async function openDeal(r){
     }
     Object.assign(D, { deal:r, id:v.id, data:v.data, kv, sig:{}, files:null, scans:{} });
     if (kv) mergeKv(D.data, kv);
+    if (!D.data.paket) await addPaket(D.data, r.id);
     $("#kvWarn").hidden = !kvErr; if (kvErr) $("#kvWarn").textContent = "Der Kaufvertrag ließ sich nicht automatisch auslesen. Bitte die Angaben prüfen.";
     renderDel(); show("#vDel");
   } catch(e){ $("#listErr").textContent = "Auslieferung konnte nicht starten: " + (e.message || e); $("#listErr").hidden = false; }
+}
+/* Gebuchtes Paket (Konfigurator, mit dem Kaufvertrag unterschrieben) als eigene Prüfpunkte in die Checkliste */
+async function addPaket(d, dealId){
+  try {
+    const { data:o } = await sb.from("package_offers").select("id,pack,items").eq("deal_id", dealId).eq("status", "linked").order("updated_at", { ascending:false }).limit(1).maybeSingle();
+    if (!o) return;
+    const name = { basis:"Basis", plus:"Plus", premium:"Premium" }[o.pack] || o.pack;
+    const items = (o.items || []).filter(i => i.deliver).map(i => ["pk_" + i.k, i.deliver, i.k === "swap"]);
+    if (items.length){ d.paket = { id:o.id, name, items }; save(); }
+  } catch(e){ console.warn("Paket", e); }
 }
 function fresh(r, kv){
   return { vorgang:r.contract_no, verkaeufer:kv?.verkaeufer || r.seller_name, auslieferer: me.full_name || me.email,

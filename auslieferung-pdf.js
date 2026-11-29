@@ -69,7 +69,9 @@
   const PAY = [["ueberweisung", "Überweisung"], ["finanzierung", "Finanzierung"]];
   const ZUL = [["online", "Online über uns zugelassen"], ["brief", "Kunde hat selbst zugelassen (Brief)"]];
   /* Punkt „brief“ gibt es nur, wenn der Kunde den Brief mitbringt */
-  const itemsFor = d => LIST.map(([g, its]) => [g, its.filter(([k]) => k !== "brief" || d.zulassung === "brief")]);
+  /* Paket aus dem Konfigurator (d.paket): eigene Gruppe mit den gebuchten Leistungen */
+  const itemsFor = d => LIST.map(([g, its]) => [g, its.filter(([k]) => k !== "brief" || d.zulassung === "brief")])
+    .concat(d.paket?.items?.length ? [["Paket " + (d.paket.name || ""), d.paket.items]] : []);
 
   const fmtDate = d => new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" }).format(d);
   const fmtTime = d => new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }).format(d);
@@ -233,7 +235,7 @@
     y -= 18;
     const ck = d.checks || {}, LST = itemsFor(d);
     const colW = (Rt - L - 24) / 2;
-    const cols = [[LST[0]], [LST[1], LST[2]]];
+    const cols = [[LST[0]].concat(LST[3] ? [LST[3]] : []), [LST[1], LST[2]]];
     let yEnd = y;
     cols.forEach((groups, ci) => {
       let yy = y; const x = L + ci * (colW + 24);
