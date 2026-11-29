@@ -414,6 +414,9 @@ const CLASSES = [
 // p: fester Preis oder je Fahrzeugklasse
 const MODS = {
   cert:    { t:"GW-Zertifikat", d:"122-Punkte-Check, Ölwechsel, neuer TÜV, Mängel aus dem Check behoben, Zertifikat", p:{ klein:399, mittel:549, ober:799 }, ic:"shield" },
+  // part:"cert" = steckt im Zertifikat (und damit in Plus/Premium); für Basis-Kunden einzeln buchbar
+  tuev:    { t:"Neue HU/AU", d:"Frischer TÜV: Hauptuntersuchung mit Abgasuntersuchung", p:169, part:"cert", ic:"gauge" },
+  oil:     { t:"Service: Öl- und Filterwechsel", d:"Motoröl und Filter neu, Service im Serviceheft", p:250, part:"cert", ic:"drop" },
   history: { t:"Auto History Plus", d:"CarVertical, Carfax und Gutachten zum Fahrzeug", p:149, ic:"doc" },
   clean:   { t:"Endreinigung", d:"Innen und außen, glänzend zur Übergabe", p:149, ic:"spark" },
   winter:  { t:"Winterkompletträder", d:"Passend zum Fahrzeug, je nach Fahrzeugklasse", p:{ klein:350, mittel:550, ober:800 }, ic:"snow" },
@@ -435,6 +438,8 @@ const PACKS = [
   { k:"premium", tier:"Zertifiziert · Premium", t:"Premium", claim:"Alles aus Plus und sorglos durch den Winter.",
     mods:["cert","history","clean","winter","swap"], reg:"zulbp", price:{ klein:1199, mittel:1499, ober:1899 } },
 ];
+// Ist der Baustein m in dieser Liste enthalten, direkt oder als Teil des Zertifikats?
+const incl = (list, m) => list.includes(m) || (!!MODS[m]?.part && list.includes(MODS[m].part));
 const pOf = (x, c) => typeof x.p === "number" ? x.p : x.p[c];
 const single = (pk, c) => pk.mods.reduce((s, m) => s + pOf(MODS[m], c), 0) + (pk.reg ? REG[pk.reg].p : 0);
 
@@ -450,6 +455,8 @@ const I = {
   car:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v4H3z"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/></svg>',
   plate:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 7v10M9 12h9"/></svg>',
   kit:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M10 12h4"/></svg>',
+  gauge:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="14" r="1.6"/></svg>',
+  drop:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.3 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.3 12 3z"/></svg>',
   user:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
   carS:'<svg viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 30h50M22 30H14v-7l8-3 10-8h22l12 9h6v9h-6"/><circle cx="27" cy="30" r="5"/><circle cx="62" cy="30" r="5"/></svg>',
   carM:'<svg viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30H6v-7l10-3 14-9h30l16 9h14l4 4v6h-8M32 30h44"/><circle cx="24" cy="30" r="5"/><circle cx="84" cy="30" r="5"/></svg>',
@@ -492,7 +499,7 @@ function renderStart(){
     $("#pkGrid").innerHTML = PACKS.map(pk => {
       const list = pk.k === "basis"
         ? pk.base.map(x => `<li><i>${I.check}</i><span>${x}</span></li>`).join("") +
-          ["Kein 122-Punkte-Check","Kein Ölwechsel, kein neuer TÜV","Kein Zertifikat"].map(x => `<li class="no"><i>${I.x}</i><span>${x}</span></li>`).join("")
+          ["Kein 122-Punkte-Check","Kein Zertifikat","Neuer TÜV und Ölservice nur gegen Aufpreis"].map(x => `<li class="no"><i>${I.x}</i><span>${x}</span></li>`).join("")
         : (pk.k === "premium" ? `<li><i>${I.check}</i><span><b>Alles aus Plus</b></span></li>` : "") +
           (pk.k === "premium" ? ["winter","swap"] : pk.mods).map(m => `<li><i>${I.check}</i><span><b>${MODS[m].t}</b><br><small style="opacity:.7">${MODS[m].d}</small></span></li>`).join("") +
           (pk.k === "plus" ? `<li><i>${I.check}</i><span><b>${REG[pk.reg].t}</b><br><small style="opacity:.7">${REG[pk.reg].d}</small></span></li>` : "");
@@ -520,6 +527,8 @@ function renderRef(){
     ["Prüfung sicherheitsrelevanter Teile", null, [1,1,1]],
     ["Zustand dokumentiert, straßensicher", null, [1,1,1]],
     [MODS.cert.t, "122-Punkte-Check, Öl, TÜV, Zertifikat", [0,1,1], "cert"],
+    [MODS.tuev.t, "Hauptuntersuchung mit Abgasuntersuchung", [0,1,1], "tuev"],
+    [MODS.oil.t, null, [0,1,1], "oil"],
     [MODS.history.t, "CarVertical, Carfax, Gutachten", [0,1,1], "history"],
     [REG.zulbp.t, "Warndreieck, Verbandsmaterial, Warnweste", [0,1,1], "zulbp"],
     [MODS.clean.t, null, [0,1,1], "clean"],
@@ -539,7 +548,7 @@ function renderRef(){
 /* ================= Konfigurator ================= */
 function pickPack(k){
   S.pack = k; const pk = PACKS.find(p => p.k === k);
-  for (const m of pk.mods) S.extra.delete(m);
+  for (const m of [...S.extra]) if (incl(pk.mods, m)) S.extra.delete(m);
   S.reg = pk.reg || (S.reg && S.reg !== "zulbp" ? S.reg : "zul");
   renderConf();
 }
@@ -556,11 +565,17 @@ function calc(){
   let tip = null;
   const idx = PACKS.indexOf(pk);
   for (const nx of PACKS.slice(idx + 1)){
-    const extraSel = [...S.extra].filter(m => !nx.mods.includes(m)).reduce((s, m) => s + pOf(MODS[m], c), 0);
+    const extraSel = [...S.extra].filter(m => !incl(nx.mods, m)).reduce((s, m) => s + pOf(MODS[m], c), 0);
     const regCost = nx.reg ? 0 : (S.reg ? REG[S.reg].p : 0);
     const nxTotal = nx.price[c] + extraSel + regCost, diff = nxTotal - total;
-    const covered = [...S.extra].filter(m => nx.mods.includes(m)).length;
-    if (covered && diff <= 150){ tip = { pk:nx, diff }; break; }
+    const covered = [...S.extra].filter(m => incl(nx.mods, m)).length;
+    if (covered && diff <= 150){ tip = { t:nx.t, diff, go:() => pickPack(nx.k) }; break; }
+  }
+  // Basis mit HU/AU und Ölservice einzeln: das Zertifikat kostet kaum mehr und kann viel mehr
+  if (!tip && pk.k === "basis" && !S.extra.has("cert")){
+    const parts = [...S.extra].filter(m => MODS[m].part === "cert");
+    const diff = pOf(MODS.cert, c) - parts.reduce((s, m) => s + pOf(MODS[m], c), 0);
+    if (parts.length && diff <= 150) tip = { t:"dem Zertifikat", btn:"Zertifikat nehmen", diff, go:() => { parts.forEach(m => S.extra.delete(m)); S.extra.add("cert"); renderConf(); } };
   }
   return { lines, total, saving, tip, pk };
 }
@@ -593,8 +608,11 @@ function renderConf(){
       + `<button class="mod radio" data-k="" aria-pressed="${!S.reg}"><span class="ic">${I.x.replace("<svg", '<svg width="22" height="22"')}</span><span class="tx"><b>Keine Zulassung</b><small>Fahrzeug wird ohne Zulassung übergeben</small></span><span class="pr"></span><span class="sw"></span></button>`;
   $("#cfReg").querySelectorAll(".mod:not(.inc)").forEach(b => b.onclick = () => { S.reg = b.dataset.k || null; renderConf(); });
 
-  $("#cfMods").innerHTML = Object.entries(MODS).map(([k, x]) => modRow(k, x, { inc:pk.mods.includes(k), on:S.extra.has(k), price:pOf(x, c) })).join("");
-  $("#cfMods").querySelectorAll(".mod:not(.inc)").forEach(b => b.onclick = () => { S.extra.has(b.dataset.k) ? S.extra.delete(b.dataset.k) : S.extra.add(b.dataset.k); renderConf(); });
+  const have = pk.mods.concat(S.extra.has("cert") ? ["cert"] : []);
+  $("#cfMods").innerHTML = Object.entries(MODS).map(([k, x]) => modRow(k, x, { inc:k !== "cert" && incl(have, k) || pk.mods.includes(k), on:S.extra.has(k), price:pOf(x, c) })).join("");
+  $("#cfMods").querySelectorAll(".mod:not(.inc)").forEach(b => b.onclick = () => { const k = b.dataset.k;
+    if (S.extra.has(k)) S.extra.delete(k); else { S.extra.add(k); if (k === "cert") ["tuev","oil"].forEach(m => S.extra.delete(m)); }
+    renderConf(); });
 
   renderSum();
 }
@@ -606,11 +624,11 @@ function renderSum(){
     <ul>${r.lines.map((l, i) => `<li class="${l.inc ? "inc" : ""}" style="animation-delay:${i * 30}ms"><span>${esc(l.t)}</span><em>${l.inc ? "inklusive" : eur(l.v)}</em></li>`).join("") || '<li><span>Fahrzeug, wie es ist</span><em>0 €</em></li>'}</ul>
     <div class="tot"><span>Gesamt</span><b data-v="${prev?.dataset.v || 0}">${eur(+(prev?.dataset.v || 0))}</b></div>
     ${r.saving > 0 ? `<div class="sv">Im Paket sparst du ${eur(r.saving)} gegenüber einzeln.</div>` : ""}
-    ${r.tip ? `<div class="tip"><p>Mit <b>${r.tip.pk.t}</b> bekommt der Kunde mehr für ${r.tip.diff <= 0 ? `<b>${eur(-r.tip.diff)} weniger</b>` : `nur <b>${eur(r.tip.diff)} mehr</b>`}.</p><button id="tipGo">${r.tip.pk.t} nehmen</button></div>` : ""}
+    ${r.tip ? `<div class="tip"><p>Mit <b>${r.tip.t}</b> bekommt der Kunde mehr für ${r.tip.diff <= 0 ? `<b>${eur(-r.tip.diff)} weniger</b>` : `nur <b>${eur(r.tip.diff)} mehr</b>`}.</p><button id="tipGo">${r.tip.btn || r.tip.t + " nehmen"}</button></div>` : ""}
     <div class="acts"><button class="btn primary block" id="showGo">Dem Kunden zeigen</button><button class="btn ghost block" id="backStart">Zurück zur Paketübersicht</button></div>
     <p class="note">Alle Preise inkl. MwSt. Die Auswahl wird nicht gespeichert und kommt nicht in den Vertrag.</p>`;
   countTo(el.querySelector(".tot b"), r.total);
-  if (r.tip) $("#tipGo").onclick = () => pickPack(r.tip.pk.k);
+  if (r.tip) $("#tipGo").onclick = r.tip.go;
   $("#showGo").onclick = showCustomer;
   $("#backStart").onclick = () => view("vStart");
 }
