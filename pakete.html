@@ -412,7 +412,15 @@ body.authing .bar{display:none}
 .mx-f{border-top:1px solid var(--line-2);background:#120f10;padding-block:20px}
 .mx-f b{font-family:var(--f-display);font-weight:800;font-size:46px;text-align:center;font-variant-numeric:tabular-nums}
 .mx-f>span:first-child{font-family:var(--f-display);font-size:24px;text-transform:uppercase;place-items:start}
-.mod .lp{display:inline-block;font:500 11px var(--f-mono);letter-spacing:.06em;border:1px solid var(--line-2);border-radius:99px;padding:3px 8px;margin-left:8px;vertical-align:2px;color:var(--muted);white-space:nowrap}
+.mod .lp{display:inline-flex;align-items:center;gap:8px;font:500 12px var(--f-mono);letter-spacing:.06em;border:1px solid var(--line-2);border-radius:99px;padding:6px 12px;margin-left:10px;vertical-align:2px;color:var(--ink);white-space:nowrap;cursor:pointer;background:rgba(255,255,255,.04)}
+.mod .lp i{width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .25s}
+.mod .lp.on{border-color:var(--red-hi);color:#fff;background:rgba(227,0,27,.18)}.mod .lp.on i{transform:translateY(1px) rotate(-135deg)}
+.mod-pts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:9px 22px;margin:-4px 0 4px;padding:16px 20px 18px 80px;border-radius:0 0 18px 18px;border:1px dashed var(--line-2);border-top:0;font-size:15px;color:#ddd5d7;animation:fade .3s ease}
+.mod-pts div{display:flex;gap:10px;align-items:flex-start;line-height:1.25;animation:rise .4s var(--ease-out) backwards}
+.mod-pts i{flex:none;width:18px;height:18px;border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.1);color:var(--muted);margin-top:1px}
+.mod-pts i svg{width:11px;height:11px}
+.mod-pts.act i{background:var(--red);color:#fff}
+@media (max-width:700px){.mod-pts{padding-left:20px}}
 .sum .lc2{display:flex;align-items:flex-end;gap:12px;margin:16px 0 4px}
 .sum .lc2 b{font-family:var(--f-display);font-weight:800;font-size:84px;line-height:.8;color:var(--red-hi);font-variant-numeric:tabular-nums}
 .sum .lc2 span{font-family:var(--f-display);font-size:18px;font-weight:700;text-transform:uppercase;color:#6A6265;line-height:1.05}
@@ -575,7 +583,7 @@ const I = {
 const CAR = { klein:I.carS, mittel:I.carM, ober:I.carL };
 
 /* ================= Zustand ================= */
-const S = { cls:"mittel", pack:"plus", reg:"zulbp", extra:new Set() };
+const S = { cls:"mittel", pack:"plus", reg:"zulbp", extra:new Set(), open:new Set() };
 function syncCls(){ document.querySelectorAll("[data-cls]").forEach(drawCls); }
 
 /* Zahlen hochzählen statt springen */
@@ -703,10 +711,10 @@ function calc(){
 function modRow(key, x, { inc, on, radio, price }){
   return `<button class="mod${inc ? " inc" : ""}${radio ? " radio" : ""}" data-k="${key}" aria-pressed="${!!on}" ${inc ? 'tabindex="-1"' : ""}>
     <span class="ic">${I[x.ic]}</span>
-    <span class="tx"><b>${x.t}${x.open ? '<span class="open-price">Preis vorläufig</span>' : ""}${POINTS[key]?.length > 1 ? `<span class="lp">${POINTS[key].length} Leistungen</span>` : ""}</b><small>${x.d}</small></span>
+    <span class="tx"><b>${x.t}${x.open ? '<span class="open-price">Preis vorläufig</span>' : ""}${POINTS[key]?.length > 1 ? `<span class="lp${S.open.has(key) ? " on" : ""}" data-exp="${key}" role="button" aria-expanded="${S.open.has(key)}">${POINTS[key].length} Leistungen<i></i></span>` : ""}</b><small>${x.d}</small></span>
     <span class="pr">${inc ? `<s>${eur(price)}</s>inklusive` : (radio ? "" : "+ ") + eur(price)}</span>
     ${inc ? "" : '<span class="sw"></span>'}
-  </button>`;
+  </button>${S.open.has(key) && POINTS[key]?.length ? `<div class="mod-pts${inc || on ? " act" : ""}">${POINTS[key].map((p, i) => `<div style="animation-delay:${i * 22}ms"><i>${I.check}</i>${esc(p)}</div>`).join("")}</div>` : ""}`;
 }
 function renderConf(){
   syncCls();
@@ -735,6 +743,8 @@ function renderConf(){
     if (S.extra.has(k)) S.extra.delete(k); else { S.extra.add(k); if (k === "cert") ["tuev","oil"].forEach(m => S.extra.delete(m)); }
     renderConf(); });
 
+  document.querySelectorAll("#cfReg [data-exp], #cfMods [data-exp]").forEach(el => el.onclick = e => { e.stopPropagation(); e.preventDefault();
+    const k = el.dataset.exp; if (S.open.has(k)) S.open.delete(k); else S.open.add(k); renderConf(); });
   renderSum();
 }
 let SUMN = 0;
