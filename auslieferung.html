@@ -232,6 +232,7 @@ details.more summary{cursor:pointer;font-weight:600;color:var(--red-ink);min-hei
     <div class="brand"><img src="logo-white.webp" alt="Autowelt Prusseit" width="119" height="34"><em>Auslieferung</em></div>
     <div class="user" id="userBar" hidden>
       <a class="barbtn" id="toSign" href="./" hidden style="text-decoration:none;display:inline-flex;align-items:center">Verträge</a>
+      <a class="barbtn" id="toPk" href="pakete.html" hidden style="text-decoration:none;display:inline-flex;align-items:center">Pakete</a>
       <span class="av-sm" id="userAv" aria-hidden="true"></span><span class="uname"><b id="userName"></b></span>
       <button class="barbtn" id="logout">Abmelden</button>
     </div>
@@ -449,13 +450,16 @@ $("#logout").onclick = () => sb.auth.signOut();
 async function onSession(s){
   if (!s){ me = null; document.body.classList.add("authing"); $("#userBar").hidden = true; show("#vAuth"); return; }
   if (me?.id === s.user.id) return;
-  const { data } = await sb.from("profiles").select("id,email,full_name,role,can_sign,can_deliver").eq("id", s.user.id).single();
+  let { data, error } = await sb.from("profiles").select("id,email,full_name,role,can_sign,can_deliver,can_packages").eq("id", s.user.id).single();
+  if (error && /can_packages|column/i.test(error.message || "")) ({ data } = await sb.from("profiles").select("id,email,full_name,role,can_sign,can_deliver").eq("id", s.user.id).single()); // vor Migration 0017
   if (!data){ await sb.auth.signOut(); return; }
   me = data;
   document.body.classList.remove("authing");
   $("#userBar").hidden = false; $("#userName").textContent = me.full_name || me.email; $("#userAv").textContent = initials(me.full_name || me.email);
   const admin = me.role === "admin";
   $("#toSign").hidden = !(admin || me.can_sign);
+  $("#toPk").hidden = !(admin || me.can_packages);
+  if (!admin && !me.can_deliver && !me.can_sign && me.can_packages){ location.replace("pakete.html"); return; }
   if (!(admin || me.can_deliver)){ show("#vList"); $("#noAccess").hidden = false; $("#q").closest(".search").hidden = true; $("#list").innerHTML = ""; return; }
   $("#noAccess").hidden = true; $("#q").closest(".search").hidden = false;
   const open = new URLSearchParams(location.search).get("deal");

@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pakete">
+<meta name="theme-color" content="#070606">
+<title>Prusseit Pakete</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Pakete: wird am Tisch gezeigt. Der Verkäufer bedient, der Kunde schaut zu. Deshalb überall der dunkle Premium-Look. */
+:root{
+  --bg:#070606; --bg-2:#0E0C0D; --card:#161314; --card-2:#1D191A; --ink:#F6F2F3; --muted:#A39A9D; --dim:#6F6669;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
+  --red:#E3001B; --red-hi:#FF2A40; --red-glow:rgba(227,0,27,.45); --ok:#4DC48B; --gold:#E9C77B;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1); --ease-out:cubic-bezier(.16,1,.3,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none !important}
+.gutter{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.01em;line-height:.95;margin:0;font-weight:800}
+p{margin:0}
+.acc{color:var(--red-hi)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--red-hi)}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--red);border-radius:2px}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@keyframes sheen{0%{transform:translateX(-120%) skewX(-18deg)}60%,100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(3%,-2%)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--red-glow)}50%{box-shadow:0 0 0 10px transparent}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rise{animation:rise .8s var(--ease-out) backwards}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}}
+
+/* Hintergrund: roter Lichtschein + feines Raster, wie auf dem Kundenblatt */
+.stage{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:-25%;background:radial-gradient(38vmax 38vmax at 12% 8%,rgba(227,0,27,.30),transparent 62%),radial-gradient(42vmax 42vmax at 95% 105%,rgba(227,0,27,.20),transparent 60%);animation:drift 18s ease-in-out infinite}
+.stage::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%)}
+
+/* Kopfleiste */
+.bar{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);background:rgba(7,6,6,.72);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);border-bottom:1px solid var(--line)}
+.bar-in{display:flex;align-items:center;gap:14px;padding-block:12px;max-width:1240px;margin:0 auto;min-height:48px}
+.brand{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.brand img{height:34px;width:auto;display:block}
+.brand em{font-style:normal;font-family:var(--f-display);font-weight:600;font-size:13px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;padding-left:12px;border-left:1px solid var(--line-2);line-height:26px}
+.tabs{display:flex;gap:4px;margin-left:auto;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:0 18px;min-height:40px;font-weight:600;font-size:15px;cursor:pointer;transition:background .25s,color .25s}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#0B0A0B}
+.user{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.barbtn{border:1px solid var(--line-2);background:transparent;color:var(--ink);border-radius:999px;padding:0 16px;font-size:15px;font-weight:500;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.av-sm{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-family:var(--f-display);font-weight:700;font-size:14px}
+@media (max-width:900px){.brand em,.user .uname,.user .lnk{display:none}}
+
+main{position:relative;z-index:1;overflow-x:clip;max-width:1240px;margin:0 auto;padding-block:26px 80px}
+
+/* Fahrzeugklasse */
+.cls{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);position:relative}
+.cls button{position:relative;z-index:1;border:0;background:transparent;color:var(--muted);border-radius:999px;padding:0 22px;min-height:48px;font-weight:600;font-size:16px;cursor:pointer;transition:color .3s}
+.cls button[aria-pressed="true"]{color:#fff}
+.cls .ind{position:absolute;z-index:0;top:5px;bottom:5px;border-radius:999px;background:linear-gradient(180deg,var(--red-hi),var(--red));box-shadow:0 8px 24px rgba(227,0,27,.4);transition:left .45s var(--ease-out),width .45s var(--ease-out)}
+
+/* ===== Kundenseite ===== */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:end;margin-bottom:40px}
+.hero h1{font-size:clamp(50px,6.4vw,88px);margin-top:12px}
+.hero h1 span{display:block}
+.hero h1 span:nth-child(1){animation:rise .9s var(--ease-out) .05s backwards}
+.hero h1 span:nth-child(2){animation:rise .9s var(--ease-out) .15s backwards}
+.hero h1 span:nth-child(3){animation:rise .9s var(--ease-out) .25s backwards}
+.hero .lede{font-size:19px;color:var(--muted);max-width:460px;margin-top:14px;animation:rise .9s var(--ease-out) .35s backwards}
+.hero .lede b{color:var(--ink)}
+.hero-r{display:flex;flex-direction:column;align-items:flex-end;gap:14px;animation:rise .9s var(--ease-out) .4s backwards}
+.hero-r .hint{font-size:14px;color:var(--dim);font-family:var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.big122{position:absolute;right:-2%;top:40px;font-family:var(--f-display);font-weight:800;font-size:min(36vw,420px);line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.05);z-index:-1;letter-spacing:-.02em;user-select:none}
+
+.pk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch;perspective:1400px}
+.pk{position:relative;display:flex;flex-direction:column;border-radius:26px;padding:28px 26px 24px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line-2);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);overflow:hidden;animation:rise .9s var(--ease-out) backwards;transition:transform .5s var(--ease-out),box-shadow .5s;min-width:0}
+.pk:nth-child(1){animation-delay:.45s}.pk:nth-child(2){animation-delay:.55s}.pk:nth-child(3){animation-delay:.65s}
+.pk .tier{font-family:var(--f-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.pk h2{font-size:clamp(40px,4.4vw,58px);margin-top:10px}
+.pk .claim{color:var(--muted);margin-top:8px;min-height:48px}
+.pk .price{margin-top:22px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pk .price .pre{font-size:14px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.pk .price b{font-family:var(--f-display);font-weight:800;font-size:clamp(48px,5vw,68px);line-height:.9;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pk .save{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:600;color:var(--ok);min-height:22px}
+.pk .save s{color:var(--dim);font-weight:500}
+.pk ul{list-style:none;margin:22px 0 0;padding:20px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:11px;font-size:16px}
+.pk li{display:flex;gap:11px;align-items:flex-start}
+.pk li i{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:rgba(255,255,255,.08);margin-top:1px}
+.pk li i svg{width:13px;height:13px}
+.pk li.no{color:var(--dim)}
+.pk li.no i{background:transparent;border:1px solid var(--line-2)}
+.pk li b{font-weight:600}
+.pk .foot{margin-top:auto;padding-top:22px}
+/* Plus: hell, hervorgehoben */
+.pk.plus{background:linear-gradient(180deg,#FFFFFF,#F3EFF0);color:#16131A;border:0;transform:translateY(-14px) scale(1.02);box-shadow:0 30px 80px rgba(227,0,27,.28),0 0 0 1px rgba(255,255,255,.4)}
+.pk.plus .tier,.pk.plus .claim,.pk.plus .price .pre{color:#6A6265}
+.pk.plus ul{border-color:#E6E1E2}
+.pk.plus li i{background:var(--red);color:#fff}
+.pk.plus .save{color:#1E7A4C}
+.pk.plus .save s{color:#8E8689}
+.pk .ribbon{position:absolute;top:22px;right:-38px;transform:rotate(35deg);background:linear-gradient(180deg,var(--red-hi),var(--red));color:#fff;font-family:var(--f-display);font-weight:700;letter-spacing:.14em;font-size:13px;padding:6px 46px;text-transform:uppercase;box-shadow:0 6px 16px rgba(227,0,27,.4)}
+/* Premium: schwarz mit Goldkante und Lichtstreifen */
+.pk.prem{background:radial-gradient(120% 80% at 100% 0%,rgba(233,199,123,.16),transparent 55%),linear-gradient(180deg,#141112,#0A0909);border:1px solid rgba(233,199,123,.35)}
+.pk.prem .tier{color:var(--gold)}
+.pk.prem h2{background:linear-gradient(180deg,#FFF2D2,#E9C77B 55%,#B8913D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pk.prem li i{background:rgba(233,199,123,.16);color:var(--gold)}
+.pk.prem::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);animation:sheen 6s ease-in-out 1.6s infinite;pointer-events:none}
+.pk.basis li i{color:var(--ink)}
+
+/* Referenzrahmen: was steckt wo drin */
+.ref{margin-top:46px;border-radius:26px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);overflow:hidden;animation:rise .9s var(--ease-out) .8s backwards}
+.ref-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:26px 26px 18px;flex-wrap:wrap}
+.ref-h h3{font-size:34px}
+.ref-h p{color:var(--muted);max-width:420px}
+.ref table{width:100%;border-collapse:collapse;font-size:16px}
+.ref th,.ref td{padding:14px 18px;border-top:1px solid var(--line);text-align:center}
+.ref th:first-child,.ref td:first-child{text-align:left;padding-left:26px}
+.ref thead th{font-family:var(--f-display);font-size:20px;letter-spacing:.06em;text-transform:uppercase;border-top:0;color:var(--muted);font-weight:700}
+.ref thead th.p{color:#fff;background:rgba(227,0,27,.14)}
+.ref td.p{background:rgba(227,0,27,.07)}
+.ref td small{display:block;color:var(--dim);font-size:13px}
+.ref .yes{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--red);color:#fff}
+.ref .yes.g{background:rgba(233,199,123,.18);color:var(--gold)}
+.ref .yes.w{background:rgba(255,255,255,.1);color:#fff}
+.ref .opt{font-size:14px;color:var(--muted)}
+.ref .no{color:var(--dim)}
+.ref tr.tot td{font-family:var(--f-display);font-weight:800;font-size:28px;padding-block:18px;font-variant-numeric:tabular-nums}
+.ref-scroll{overflow-x:auto}
+
+.cta{display:flex;justify-content:center;margin-top:34px;animation:rise .9s var(--ease-out) .9s backwards}
+
+/* Knöpfe */
+.btn{min-height:58px;padding:0 28px;border-radius:16px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:17px;transition:transform .15s var(--ease),box-shadow .25s,background .25s;-webkit-user-select:none;user-select:none;touch-action:manipulation;color:var(--ink)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,var(--red-hi),var(--red));border-color:transparent;color:#fff;box-shadow:0 12px 32px rgba(227,0,27,.38)}
+.btn.light{background:#fff;color:#16131A;border-color:#fff}
+.btn.block{width:100%}
+.btn.busy::after{content:"";width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+.pk .btn{width:100%;min-height:54px}
+.pk.plus .btn{background:#16131A;color:#fff;border-color:#16131A}
+.pk.prem .btn{border-color:rgba(233,199,123,.45);color:var(--gold)}
+
+/* ===== Konfigurator ===== */
+.cf{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:26px;align-items:start}
+.cf-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.cf-h h1{font-size:clamp(44px,5.6vw,76px);margin-top:12px}
+.step{margin-top:30px;animation:rise .7s var(--ease-out) backwards}
+.step:first-child{margin-top:0}
+.step-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.step-h .n{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line-2);font-family:var(--f-display);font-weight:700;font-size:17px}
+.step-h h3{font-size:26px;font-weight:700}
+.step-h .sub{color:var(--muted);font-size:15px;margin-left:auto}
+
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tile{position:relative;text-align:left;border-radius:20px;padding:20px;border:1.5px solid var(--line-2);background:rgba(255,255,255,.035);cursor:pointer;transition:border-color .25s,background .25s,transform .2s var(--ease),box-shadow .3s;min-height:132px;display:flex;flex-direction:column;gap:6px;touch-action:manipulation}
+.tile:active{transform:scale(.98)}
+.tile .car{height:34px;color:var(--muted);transition:color .25s}
+.tile b{font-family:var(--f-display);font-size:26px;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.tile small{color:var(--muted);font-size:14px}
+.tile .tp{margin-top:auto;font-family:var(--f-mono);font-size:13px;color:var(--dim)}
+.tile[aria-pressed="true"]{border-color:var(--red);background:linear-gradient(180deg,rgba(227,0,27,.18),rgba(227,0,27,.06));box-shadow:0 16px 40px rgba(227,0,27,.22)}
+.tile[aria-pressed="true"] .car{color:var(--red-hi)}
+.tile .tick{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;background:var(--red);display:none;place-items:center;color:#fff}
+.tile[aria-pressed="true"] .tick{display:grid;animation:pop .4s var(--ease-out)}
+
+.pkt{min-height:150px}
+.pkt .pp{font-family:var(--f-display);font-weight:800;font-size:34px;line-height:1;margin-top:auto;font-variant-numeric:tabular-nums}
+.pkt.prem b{color:var(--gold)}
+.pkt.prem[aria-pressed="true"]{border-color:var(--gold);background:linear-gradient(180deg,rgba(233,199,123,.16),rgba(233,199,123,.04));box-shadow:0 16px 40px rgba(233,199,123,.14)}
+.pkt.prem[aria-pressed="true"] .tick{background:var(--gold);color:#0B0A0B}
+.pkt .tag{position:absolute;top:-10px;left:18px;background:var(--red);color:#fff;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+
+.mods{display:flex;flex-direction:column;gap:10px}
+.mod{display:flex;align-items:center;gap:16px;border-radius:18px;padding:16px 18px;border:1.5px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;transition:border-color .25s,background .25s;text-align:left;width:100%;min-height:76px;touch-action:manipulation}
+.mod .ic{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--muted);transition:background .25s,color .25s}
+.mod .tx{flex:1;min-width:0}
+.mod .tx b{display:block;font-size:18px;font-weight:600}
+.mod .tx small{display:block;color:var(--muted);font-size:14px;line-height:1.35}
+.mod .pr{font-family:var(--f-display);font-weight:700;font-size:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mod .sw{width:52px;height:32px;flex:none;border-radius:999px;background:rgba(255,255,255,.12);position:relative;transition:background .25s}
+.mod .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .3s var(--ease-out);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.mod[aria-pressed="true"]{border-color:rgba(227,0,27,.6);background:rgba(227,0,27,.08)}
+.mod[aria-pressed="true"] .ic{background:var(--red);color:#fff}
+.mod[aria-pressed="true"] .sw{background:var(--red)}
+.mod[aria-pressed="true"] .sw::after{transform:translateX(20px)}
+.mod.inc{cursor:default;border-style:dashed;border-color:var(--line-2);background:transparent}
+.mod.inc .ic{background:rgba(77,196,139,.14);color:var(--ok)}
+.mod.inc .pr{font-family:var(--f-body);font-size:14px;font-weight:700;color:var(--ok);text-transform:uppercase;letter-spacing:.08em}
+.mod.inc .pr s{color:var(--dim);font-weight:500;margin-right:6px;letter-spacing:0;text-transform:none;font-size:15px}
+.mod.radio .sw{width:28px;height:28px;border-radius:50%;background:transparent;border:2px solid var(--line-2)}
+.mod.radio .sw::after{top:5px;left:5px;width:14px;height:14px;background:var(--red);transform:scale(0)}
+.mod.radio[aria-pressed="true"] .sw{border-color:var(--red);background:transparent}
+.mod.radio[aria-pressed="true"] .sw::after{transform:scale(1)}
+.open-price{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(233,199,123,.4);border-radius:999px;padding:1px 8px;vertical-align:2px}
+
+/* Zusammenfassung rechts */
+.sum{position:sticky;top:96px;border-radius:26px;padding:24px;background:linear-gradient(180deg,#FFFFFF,#F3EFF0);color:#16131A;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.3);animation:rise .8s var(--ease-out) .2s backwards}
+.sum .k{font-family:var(--f-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#8E8689}
+.sum h3{font-size:34px;margin-top:6px}
+.sum h3 small{display:block;font-family:var(--f-body);font-weight:500;font-size:15px;text-transform:none;letter-spacing:0;color:#6A6265;margin-top:6px}
+.sum ul{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.sum li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #E6E1E2;animation:rise .35s var(--ease-out) backwards}
+.sum li span{min-width:0}
+.sum li em{font-style:normal;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum li.inc em{color:#1E7A4C;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.sum li.inc span{color:#6A6265}
+.sum .tot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:18px}
+.sum .tot span{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#6A6265}
+.sum .tot b{font-family:var(--f-display);font-weight:800;font-size:60px;line-height:.85;font-variant-numeric:tabular-nums;color:var(--red)}
+.sum .sv{margin-top:10px;padding:10px 12px;border-radius:12px;background:#E4F4EB;color:#1E7A4C;font-weight:600;font-size:15px;animation:rise .4s var(--ease-out) backwards}
+.sum .tip{margin-top:12px;padding:12px 14px;border-radius:14px;background:#16131A;color:#fff;font-size:15px;display:flex;gap:12px;align-items:center;animation:rise .4s var(--ease-out) backwards}
+.sum .tip p{flex:1}
+.sum .tip b{color:var(--gold)}
+.sum .tip button{border:0;border-radius:10px;background:var(--gold);color:#16131A;font-weight:700;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap}
+.sum .acts{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.sum .acts .btn.ghost{background:transparent;border-color:#D9D3D4;color:#16131A}
+.sum .note{font-size:12px;color:#8E8689;margin-top:12px}
+
+/* Kundenansicht des Ergebnisses */
+.show{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:rgba(5,4,4,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:fade .35s ease}
+.show-in{position:relative;width:100%;max-width:760px;border-radius:30px;overflow:hidden;background:linear-gradient(180deg,#151213,#0B0A0A);border:1px solid var(--line-2);box-shadow:0 40px 120px rgba(227,0,27,.25);animation:rise .7s var(--ease-out) backwards;max-height:calc(100dvh - 48px);overflow-y:auto}
+.show-top{position:relative;padding:34px 34px 26px;background:radial-gradient(90% 120% at 0% 0%,rgba(227,0,27,.35),transparent 60%)}
+.show-top.prem{background:radial-gradient(90% 120% at 0% 0%,rgba(233,199,123,.25),transparent 60%)}
+.show-top img{height:30px;display:block;margin-bottom:22px}
+.show-top h2{font-size:clamp(48px,7vw,84px)}
+.show-top.prem h2{background:linear-gradient(180deg,#FFF2D2,#E9C77B 55%,#B8913D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.show-top p{color:var(--muted);margin-top:8px;font-size:18px}
+.show-body{padding:8px 34px 30px}
+.show-body ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+.show-body li{display:flex;gap:12px;align-items:flex-start;animation:rise .5s var(--ease-out) backwards;font-size:17px}
+.show-body li i{flex:none;width:26px;height:26px;border-radius:8px;background:var(--red);color:#fff;display:grid;place-items:center;margin-top:1px}
+.show-body li small{display:block;color:var(--muted);font-size:14px}
+.show-tot{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:28px;padding-top:24px;border-top:1px solid var(--line-2);flex-wrap:wrap}
+.show-tot span{color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600;font-size:14px}
+.show-tot b{font-family:var(--f-display);font-weight:800;font-size:clamp(64px,9vw,104px);line-height:.8;font-variant-numeric:tabular-nums}
+.show-tot .sv{color:var(--ok);font-weight:600;margin-top:8px;text-transform:none;letter-spacing:0;font-size:16px}
+.show-x{position:absolute;top:18px;right:18px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line-2);background:rgba(0,0,0,.3);color:#fff;cursor:pointer;font-size:22px;z-index:2}
+
+/* Anmeldung */
+.authwrap{min-height:calc(100dvh - 140px);display:grid;place-items:center}
+.auth{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:24px}
+.auth > img{width:220px;height:auto}
+.auth .panel{width:100%;display:flex;flex-direction:column;gap:14px;background:rgba(26,23,24,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;padding:28px}
+.auth h1{font-size:44px}
+.muted{color:var(--muted)}
+.fld{display:flex;flex-direction:column;gap:7px}
+.fld span{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.fld input{min-height:54px;padding:0 15px;border:1px solid var(--line-2);border-radius:12px;background:rgba(255,255,255,.05);font-size:18px;width:100%}
+.fld input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(227,0,27,.18)}
+.toast{font-size:15px;padding:12px 14px;border-radius:12px;background:rgba(77,196,139,.14);color:var(--ok)}
+.toast.err{background:rgba(227,0,27,.16);color:#FF8592}
+.linkbtn{border:0;background:none;color:#FF6474;font-weight:600;cursor:pointer;padding:6px 0}
+body.authing .bar{display:none}
+
+/* iPad hochkant und kleiner */
+@media (max-width:1080px){
+  .cf{grid-template-columns:1fr}
+  .sum{position:relative;top:0}
+}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .hero-r{align-items:flex-start}
+  .pk-grid{grid-template-columns:1fr;gap:16px}
+  .pk.plus{transform:none}
+  .pk .claim{min-height:0}
+  .tiles{grid-template-columns:1fr}
+  .tile{min-height:0}
+  .show-body ul{grid-template-columns:1fr}
+  .tabs button{padding:0 12px}
+}
+@media (max-width:560px){
+  .bar-in{flex-wrap:wrap;row-gap:10px}
+  .brand img{height:28px}
+  .tabs{order:3;width:100%;margin-left:0}
+  .tabs button{flex:1}
+  .user{margin-left:auto}
+  .cls{display:flex;width:100%}
+  .cls button{flex:1;padding:0 8px;font-size:14px}
+  .ref th,.ref td{padding:12px 10px}
+  .ref th:first-child,.ref td:first-child{padding-left:16px}
+  .mod{gap:12px;padding:14px}
+  .mod .ic{display:none}
+  .show-top,.show-body{padding-left:22px;padding-right:22px}
+}
+</style>
+</head>
+<body class="authing">
+<div class="stage" aria-hidden="true"></div>
+<header class="bar">
+  <div class="bar-in gutter">
+    <div class="brand"><img src="logo-white.webp" alt="Autowelt Prusseit" width="119" height="34"><em>Pakete</em></div>
+    <div class="tabs" id="tabs" hidden>
+      <button data-v="vStart" aria-pressed="true">Pakete</button>
+      <button data-v="vConf" aria-pressed="false">Konfigurator</button>
+    </div>
+    <div class="user" id="userBar" hidden>
+      <a class="barbtn lnk" id="toSign" href="./" hidden>Verträge</a>
+      <a class="barbtn lnk" id="toDel" href="auslieferung.html" hidden>Auslieferung</a>
+      <span class="av-sm" id="userAv" aria-hidden="true"></span>
+      <button class="barbtn" id="logout">Abmelden</button>
+    </div>
+  </div>
+</header>
+
+<main class="gutter">
+  <!-- Anmeldung -->
+  <section id="vAuth" hidden>
+    <div class="authwrap"><div class="auth">
+      <img src="logo-white.webp" alt="Autowelt Prusseit" width="220" height="63">
+      <div class="panel">
+        <h1 id="authTitle">Pakete</h1>
+        <p class="muted" id="authLede">Melde dich mit deiner E-Mail und deinem Passwort an.</p>
+        <label class="fld" id="authNameRow" hidden><span>Vor- und Nachname</span><input id="authName" autocomplete="name"></label>
+        <label class="fld"><span>E-Mail</span><input id="authMail" type="email" autocomplete="username" inputmode="email"></label>
+        <label class="fld"><span>Passwort</span><input id="authPw" type="password" autocomplete="current-password"></label>
+        <div class="toast err" id="authErr" hidden></div>
+        <button class="btn primary block" id="authGo">Anmelden</button>
+        <p class="muted" style="font-size:15px"><span id="authSwitchTx">Zum ersten Mal hier?</span> <button class="linkbtn" id="authSwitch">Konto anlegen</button></p>
+      </div>
+    </div></div>
+  </section>
+
+  <section id="vNo" hidden>
+    <div class="authwrap"><div class="auth"><div class="panel">
+      <h1>Noch kein Zugang</h1>
+      <p class="muted">Dein Konto ist für die Pakete noch nicht freigeschaltet. Bitte gib Dennis Bescheid.</p>
+    </div></div></div>
+  </section>
+
+  <!-- Kundenseite -->
+  <section id="vStart" hidden>
+    <div class="big122" aria-hidden="true">122</div>
+    <div class="hero">
+      <div>
+        <span class="eyebrow">Dein Auto · Dein Paket</span>
+        <h1><span>Gecheckt.</span><span>Startklar.</span><span class="acc">Sorglos.</span></h1>
+        <p class="lede">Drei Wege zu deinem Auto. Vom Fahrzeug, wie es ist, bis zum Rundum-sorglos-Paket für den Winter. <b>Du entscheidest.</b></p>
+      </div>
+      <div class="hero-r">
+        <span class="hint">Preise für</span>
+        <div class="cls" data-cls></div>
+      </div>
+    </div>
+    <div class="pk-grid" id="pkGrid"></div>
+
+    <div class="ref">
+      <div class="ref-h">
+        <div><span class="eyebrow">Referenzrahmen</span><h3 style="margin-top:10px">Was steckt wo drin?</h3></div>
+        <p>Alle Leistungen einzeln gerechnet und im Paket. Im Paket zahlst du deutlich weniger.</p>
+      </div>
+      <div class="ref-scroll"><table id="refT"></table></div>
+    </div>
+    <div class="cta"><button class="btn primary" id="toConf">Paket zusammenstellen
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </section>
+
+  <!-- Konfigurator -->
+  <section id="vConf" hidden>
+    <div class="cf-h">
+      <div><span class="eyebrow">Konfigurator</span><h1>Dein <span class="acc">Paket.</span></h1></div>
+      <button class="btn" id="cfReset">Neu beginnen</button>
+    </div>
+    <div class="cf">
+      <div>
+        <div class="step"><div class="step-h"><span class="n">1</span><h3>Fahrzeugklasse</h3><span class="sub">bestimmt Zertifikat und Winterräder</span></div>
+          <div class="tiles" id="cfCls"></div></div>
+        <div class="step" style="animation-delay:.08s"><div class="step-h"><span class="n">2</span><h3>Paket</h3></div>
+          <div class="tiles" id="cfPk"></div></div>
+        <div class="step" style="animation-delay:.16s"><div class="step-h"><span class="n">3</span><h3>Zulassung</h3></div>
+          <div class="mods" id="cfReg"></div></div>
+        <div class="step" style="animation-delay:.24s"><div class="step-h"><span class="n">4</span><h3>Bausteine</h3><span class="sub">einzeln dazu oder im Paket inklusive</span></div>
+          <div class="mods" id="cfMods"></div></div>
+      </div>
+      <aside class="sum" id="sum" aria-live="polite"></aside>
+    </div>
+  </section>
+</main>
+
+<div class="show" id="show" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+"use strict";
+const $ = q => document.querySelector(q);
+const SB_URL = "https://shhtnbarfnhuizhnqpac.supabase.co";
+const SB_KEY = "sb_publishable_k-rpelA6uCSFfiisxi7rZA_pH5bow7k";
+const sb = window.SB_MOCK || supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession:true, autoRefreshToken:true } });
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const initials = n => (n||"?").split(/[\s.@]+/).filter(Boolean).slice(0,2).map(w => w[0].toUpperCase()).join("");
+const eur = n => new Intl.NumberFormat("de-DE").format(n) + " €";
+
+/* ================= Preise und Pakete =================
+   Alles hier an einer Stelle, damit Preise schnell angepasst werden können. */
+const CLASSES = [
+  { k:"klein",  t:"Kleinwagen",   ex:"z. B. VW Polo, Opel Corsa" },
+  { k:"mittel", t:"Mittelklasse", ex:"z. B. BMW 3er, Audi A4" },
+  { k:"ober",   t:"Oberklasse",   ex:"z. B. Mercedes E-Klasse, BMW 5er" },
+];
+// p: fester Preis oder je Fahrzeugklasse
+const MODS = {
+  cert:    { t:"GW-Zertifikat", d:"122-Punkte-Check, Ölwechsel, neuer TÜV, Mängel aus dem Check behoben, Zertifikat", p:{ klein:399, mittel:549, ober:799 }, ic:"shield" },
+  history: { t:"Auto History Plus", d:"CarVertical, Carfax und Gutachten zum Fahrzeug", p:149, ic:"doc" },
+  clean:   { t:"Endreinigung", d:"Innen und außen, glänzend zur Übergabe", p:149, open:true, ic:"spark" },
+  winter:  { t:"Winterkompletträder", d:"Passend zum Fahrzeug, je nach Fahrzeugklasse", p:{ klein:350, mittel:550, ober:800 }, ic:"snow" },
+  swap:    { t:"Räderwechsel auf Winter", d:"Wir ziehen die Winterräder zum Saisonwechsel auf", p:50, ic:"wrench" },
+};
+// Zulassung: genau eine Variante
+const REG = {
+  zul:    { t:"Zulassung durch uns", d:"Wir melden das Fahrzeug für dich an", p:200, ic:"car" },
+  zulpak: { t:"Zulassungspaket", d:"Zulassung inklusive Kennzeichen", p:239, ic:"plate" },
+  zulbp:  { t:"Zulassung + Bereitstellungspaket", d:"Mit Warndreieck, Verbandsmaterial und Warnweste", p:280, ic:"kit" },
+  self:   { t:"Kunde lässt selbst zu", d:"Bearbeitungsgebühr, weil die Abwicklung länger dauert", p:40, ic:"user" },
+};
+const PACKS = [
+  { k:"basis", tier:"Ohne Zertifikat", t:"Basis", claim:"Das Fahrzeug, wie es ist. Geprüft und straßensicher.",
+    mods:[], reg:null, price:{ klein:0, mittel:0, ober:0 },
+    base:["Prüfung sicherheitsrelevanter Teile","Straßensicherer Zustand","Zustand wird dokumentiert"] },
+  { k:"plus", tier:"Zertifiziert", t:"Plus", claim:"Zertifiziert, mit Vorgeschichte, zugelassen und blitzsauber.",
+    mods:["cert","history","clean"], reg:"zulbp", price:{ klein:899, mittel:999, ober:1249 } },
+  { k:"premium", tier:"Zertifiziert · Premium", t:"Premium", claim:"Alles aus Plus und sorglos durch den Winter.",
+    mods:["cert","history","clean","winter","swap"], reg:"zulbp", price:{ klein:1199, mittel:1499, ober:1899 } },
+];
+const pOf = (x, c) => typeof x.p === "number" ? x.p : x.p[c];
+const single = (pk, c) => pk.mods.reduce((s, m) => s + pOf(MODS[m], c), 0) + (pk.reg ? REG[pk.reg].p : 0);
+
+/* ================= Symbole ================= */
+const I = {
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+  shield:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+  doc:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
+  spark:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>',
+  snow:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 4L12 6.5 14.5 4M9.5 20l2.5-2.5 2.5 2.5"/></svg>',
+  wrench:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></svg>',
+  car:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 13l2-5a2 2 0 0 1 1.9-1.3h10.2A2 2 0 0 1 19 8l2 5v4H3z"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/></svg>',
+  plate:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 7v10M9 12h9"/></svg>',
+  kit:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M10 12h4"/></svg>',
+  user:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  carS:'<svg viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 30h50M22 30H14v-7l8-3 10-8h22l12 9h6v9h-6"/><circle cx="27" cy="30" r="5"/><circle cx="62" cy="30" r="5"/></svg>',
+  carM:'<svg viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 30H6v-7l10-3 14-9h30l16 9h14l4 4v6h-8M32 30h44"/><circle cx="24" cy="30" r="5"/><circle cx="84" cy="30" r="5"/></svg>',
+  carL:'<svg viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 30H4v-6l12-4 18-9h32l20 9h18l6 4v6h-10M30 30h56"/><circle cx="22" cy="30" r="5"/><circle cx="94" cy="30" r="5"/></svg>',
+};
+const CAR = { klein:I.carS, mittel:I.carM, ober:I.carL };
+
+/* ================= Zustand ================= */
+const S = { cls:"mittel", pack:"plus", reg:"zulbp", extra:new Set() };
+function syncCls(){ document.querySelectorAll("[data-cls]").forEach(drawCls); }
+
+/* Zahlen hochzählen statt springen */
+function countTo(el, to){
+  const from = +(el.dataset.v || 0); el.dataset.v = to;
+  if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent = eur(to); return; }
+  const t0 = performance.now(), dur = 650;
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = eur(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+/* Fahrzeugklassen-Umschalter (Kundenseite) */
+function drawCls(box){
+  if (!box.children.length){
+    box.innerHTML = '<span class="ind"></span>' + CLASSES.map(c => `<button data-c="${c.k}">${c.t}</button>`).join("");
+    box.querySelectorAll("button").forEach(b => b.onclick = () => { S.cls = b.dataset.c; renderStart(); renderConf(); });
+  }
+  box.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === S.cls));
+  requestAnimationFrame(() => { const a = box.querySelector('[aria-pressed="true"]'), ind = box.querySelector(".ind");
+    if (a && a.offsetWidth){ ind.style.left = a.offsetLeft + "px"; ind.style.width = a.offsetWidth + "px"; } });
+}
+
+/* ================= Kundenseite ================= */
+let startBuilt = false;
+function renderStart(){
+  syncCls();
+  const c = S.cls;
+  if (!startBuilt){
+    startBuilt = true;
+    $("#pkGrid").innerHTML = PACKS.map(pk => {
+      const list = pk.k === "basis"
+        ? pk.base.map(x => `<li><i>${I.check}</i><span>${x}</span></li>`).join("") +
+          ["Kein 122-Punkte-Check","Kein Ölwechsel, kein neuer TÜV","Kein Zertifikat"].map(x => `<li class="no"><i>${I.x}</i><span>${x}</span></li>`).join("")
+        : (pk.k === "premium" ? `<li><i>${I.check}</i><span><b>Alles aus Plus</b></span></li>` : "") +
+          (pk.k === "premium" ? ["winter","swap"] : pk.mods).map(m => `<li><i>${I.check}</i><span><b>${MODS[m].t}</b><br><small style="opacity:.7">${MODS[m].d}</small></span></li>`).join("") +
+          (pk.k === "plus" ? `<li><i>${I.check}</i><span><b>${REG[pk.reg].t}</b><br><small style="opacity:.7">${REG[pk.reg].d}</small></span></li>` : "");
+      return `<article class="pk ${pk.k === "premium" ? "prem" : pk.k}">
+        ${pk.k === "plus" ? '<span class="ribbon">Empfohlen</span>' : ""}
+        <span class="tier">${pk.tier}</span><h2>${pk.t}</h2><p class="claim">${pk.claim}</p>
+        <div class="price"><span class="pre">${pk.k === "basis" ? "Aufpreis" : "Paketpreis"}</span><b data-price="${pk.k}">0 €</b></div>
+        <div class="save" data-save="${pk.k}"></div>
+        <ul>${list}</ul>
+        <div class="foot"><button class="btn" data-pick="${pk.k}">${pk.k === "basis" ? "Basis wählen" : pk.t + " wählen"}</button></div>
+      </article>`;
+    }).join("");
+    $("#pkGrid").querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { pickPack(b.dataset.pick); view("vConf"); });
+  }
+  for (const pk of PACKS){
+    countTo($(`[data-price="${pk.k}"]`), pk.price[c]);
+    const sv = $(`[data-save="${pk.k}"]`), one = single(pk, c);
+    sv.innerHTML = pk.k === "basis" ? "&nbsp;" : `<s>einzeln ${eur(one)}</s> · du sparst ${eur(one - pk.price[c])}`;
+  }
+  renderRef();
+}
+function renderRef(){
+  const c = S.cls, cell = (pk, inc, cls) => `<td class="${pk === "plus" ? "p" : ""}">${inc ? `<span class="yes ${pk === "premium" ? "g" : pk === "basis" ? "w" : ""}">${I.check.replace("<svg", '<svg width="15" height="15"')}</span>` : (cls || '<span class="no">–</span>')}</td>`;
+  const rows = [
+    ["Prüfung sicherheitsrelevanter Teile", null, [1,1,1]],
+    ["Zustand dokumentiert, straßensicher", null, [1,1,1]],
+    [MODS.cert.t, "122-Punkte-Check, Öl, TÜV, Zertifikat", [0,1,1], "cert"],
+    [MODS.history.t, "CarVertical, Carfax, Gutachten", [0,1,1], "history"],
+    [REG.zulbp.t, "Warndreieck, Verbandsmaterial, Warnweste", [0,1,1], "zulbp"],
+    [MODS.clean.t, null, [0,1,1], "clean"],
+    [MODS.winter.t, "je nach Fahrzeugklasse", [0,0,1], "winter"],
+    [MODS.swap.t, null, [0,0,1], "swap"],
+  ];
+  const ks = ["basis","plus","premium"];
+  let h = `<thead><tr><th></th>${PACKS.map(p => `<th class="${p.k === "plus" ? "p" : ""}">${p.t}</th>`).join("")}</tr></thead><tbody>`;
+  for (const [t, d, inc, m] of rows){
+    const price = m ? eur(MODS[m] ? pOf(MODS[m], c) : REG[m].p) : null;
+    h += `<tr><td>${t}${d ? `<small>${d}</small>` : ""}</td>${ks.map((k, i) => cell(k, inc[i], price && !inc[i] ? `<span class="opt">+ ${price}</span>` : null)).join("")}</tr>`;
+  }
+  h += `<tr class="tot"><td style="font-family:var(--f-body);font-size:16px;font-weight:600">Paketpreis <small>${CLASSES.find(x => x.k === c).t}</small></td>${PACKS.map(p => `<td class="${p.k === "plus" ? "p" : ""}">${p.k === "basis" ? "0 €" : eur(p.price[c])}</td>`).join("")}</tr></tbody>`;
+  $("#refT").innerHTML = h;
+}
+
+/* ================= Konfigurator ================= */
+function pickPack(k){
+  S.pack = k; const pk = PACKS.find(p => p.k === k);
+  for (const m of pk.mods) S.extra.delete(m);
+  S.reg = pk.reg || (S.reg && S.reg !== "zulbp" ? S.reg : "zul");
+  renderConf();
+}
+function calc(){
+  const c = S.cls, pk = PACKS.find(p => p.k === S.pack), lines = [];
+  let total = pk.price[c], singleSum = 0;
+  if (pk.k !== "basis") lines.push({ t:"Paket " + pk.t, v:pk.price[c] });
+  for (const m of pk.mods) { lines.push({ t:MODS[m].t, inc:true }); singleSum += pOf(MODS[m], c); }
+  if (pk.reg){ lines.push({ t:REG[pk.reg].t, inc:true }); singleSum += REG[pk.reg].p; }
+  else if (S.reg){ lines.push({ t:REG[S.reg].t, v:REG[S.reg].p }); total += REG[S.reg].p; }
+  for (const m of Object.keys(MODS)) if (S.extra.has(m)){ const v = pOf(MODS[m], c); lines.push({ t:MODS[m].t, v }); total += v; }
+  const saving = pk.k === "basis" ? 0 : singleSum - pk.price[c];
+  // Tipp: nächstes Paket wäre günstiger oder kaum teurer als das, was gerade einzeln gewählt ist
+  let tip = null;
+  const idx = PACKS.indexOf(pk);
+  for (const nx of PACKS.slice(idx + 1)){
+    const extraSel = [...S.extra].filter(m => !nx.mods.includes(m)).reduce((s, m) => s + pOf(MODS[m], c), 0);
+    const regCost = nx.reg ? 0 : (S.reg ? REG[S.reg].p : 0);
+    const nxTotal = nx.price[c] + extraSel + regCost, diff = nxTotal - total;
+    const covered = [...S.extra].filter(m => nx.mods.includes(m)).length;
+    if (covered && diff <= 150){ tip = { pk:nx, diff }; break; }
+  }
+  return { lines, total, saving, tip, pk };
+}
+function modRow(key, x, { inc, on, radio, price }){
+  return `<button class="mod${inc ? " inc" : ""}${radio ? " radio" : ""}" data-k="${key}" aria-pressed="${!!on}" ${inc ? 'tabindex="-1"' : ""}>
+    <span class="ic">${I[x.ic]}</span>
+    <span class="tx"><b>${x.t}${x.open ? '<span class="open-price">Preis vorläufig</span>' : ""}</b><small>${x.d}</small></span>
+    <span class="pr">${inc ? `<s>${eur(price)}</s>inklusive` : (radio ? "" : "+ ") + eur(price)}</span>
+    ${inc ? "" : '<span class="sw"></span>'}
+  </button>`;
+}
+function renderConf(){
+  syncCls();
+  const c = S.cls, pk = PACKS.find(p => p.k === S.pack);
+  $("#cfCls").innerHTML = CLASSES.map(x => `<button class="tile" data-c="${x.k}" aria-pressed="${x.k === c}">
+    <span class="tick">${I.check.replace("<svg", '<svg width="14" height="14"')}</span>
+    <span class="car">${CAR[x.k].replace("<svg", '<svg height="34"')}</span><b>${x.t}</b><small>${x.ex}</small>
+    <span class="tp">Zertifikat ${eur(MODS.cert.p[x.k])} · Winterräder ${eur(MODS.winter.p[x.k])}</span></button>`).join("");
+  $("#cfCls").querySelectorAll(".tile").forEach(b => b.onclick = () => { S.cls = b.dataset.c; renderStart(); renderConf(); });
+
+  $("#cfPk").innerHTML = PACKS.map(p => `<button class="tile pkt ${p.k === "premium" ? "prem" : ""}" data-p="${p.k}" aria-pressed="${p.k === S.pack}">
+    ${p.k === "plus" ? '<span class="tag">Empfohlen</span>' : ""}
+    <span class="tick">${I.check.replace("<svg", '<svg width="14" height="14"')}</span>
+    <b>${p.t}</b><small>${p.claim}</small><span class="pp">${p.k === "basis" ? "0 €" : eur(p.price[c])}</span></button>`).join("");
+  $("#cfPk").querySelectorAll(".tile").forEach(b => b.onclick = () => pickPack(b.dataset.p));
+
+  $("#cfReg").innerHTML = pk.reg
+    ? modRow(pk.reg, REG[pk.reg], { inc:true, price:REG[pk.reg].p })
+    : Object.entries(REG).map(([k, x]) => modRow(k, x, { radio:true, on:S.reg === k, price:x.p })).join("")
+      + `<button class="mod radio" data-k="" aria-pressed="${!S.reg}"><span class="ic">${I.x.replace("<svg", '<svg width="22" height="22"')}</span><span class="tx"><b>Keine Zulassung</b><small>Fahrzeug wird ohne Zulassung übergeben</small></span><span class="pr"></span><span class="sw"></span></button>`;
+  $("#cfReg").querySelectorAll(".mod:not(.inc)").forEach(b => b.onclick = () => { S.reg = b.dataset.k || null; renderConf(); });
+
+  $("#cfMods").innerHTML = Object.entries(MODS).map(([k, x]) => modRow(k, x, { inc:pk.mods.includes(k), on:S.extra.has(k), price:pOf(x, c) })).join("");
+  $("#cfMods").querySelectorAll(".mod:not(.inc)").forEach(b => b.onclick = () => { S.extra.has(b.dataset.k) ? S.extra.delete(b.dataset.k) : S.extra.add(b.dataset.k); renderConf(); });
+
+  renderSum();
+}
+function renderSum(){
+  const r = calc(), cl = CLASSES.find(x => x.k === S.cls), el = $("#sum");
+  const prev = el.querySelector(".tot b");
+  el.innerHTML = `<span class="k">Zusammenfassung</span>
+    <h3>${r.pk.k === "basis" ? "Basis" : "Paket " + r.pk.t}<small>${cl.t} · ${cl.ex}</small></h3>
+    <ul>${r.lines.map((l, i) => `<li class="${l.inc ? "inc" : ""}" style="animation-delay:${i * 30}ms"><span>${esc(l.t)}</span><em>${l.inc ? "inklusive" : eur(l.v)}</em></li>`).join("") || '<li><span>Fahrzeug, wie es ist</span><em>0 €</em></li>'}</ul>
+    <div class="tot"><span>Gesamt</span><b data-v="${prev?.dataset.v || 0}">${eur(+(prev?.dataset.v || 0))}</b></div>
+    ${r.saving > 0 ? `<div class="sv">Im Paket sparst du ${eur(r.saving)} gegenüber einzeln.</div>` : ""}
+    ${r.tip ? `<div class="tip"><p>Mit <b>${r.tip.pk.t}</b> bekommt der Kunde mehr für ${r.tip.diff <= 0 ? `<b>${eur(-r.tip.diff)} weniger</b>` : `nur <b>${eur(r.tip.diff)} mehr</b>`}.</p><button id="tipGo">${r.tip.pk.t} nehmen</button></div>` : ""}
+    <div class="acts"><button class="btn primary block" id="showGo">Dem Kunden zeigen</button><button class="btn ghost block" id="backStart">Zurück zur Paketübersicht</button></div>
+    <p class="note">Alle Preise inkl. MwSt. Die Auswahl wird nicht gespeichert und kommt nicht in den Vertrag.</p>`;
+  countTo(el.querySelector(".tot b"), r.total);
+  if (r.tip) $("#tipGo").onclick = () => pickPack(r.tip.pk.k);
+  $("#showGo").onclick = showCustomer;
+  $("#backStart").onclick = () => view("vStart");
+}
+function showCustomer(){
+  const r = calc(), cl = CLASSES.find(x => x.k === S.cls), prem = r.pk.k === "premium";
+  const items = r.lines.filter(l => !l.t.startsWith("Paket ")).map(l => {
+    const m = Object.values(MODS).concat(Object.values(REG)).find(x => x.t === l.t);
+    return { t:l.t, d:m?.d || "" };
+  });
+  if (r.pk.k === "basis") items.unshift(...PACKS[0].base.map(t => ({ t, d:"" })));
+  const box = $("#show");
+  box.innerHTML = `<div class="show-in"><button class="show-x" aria-label="Schließen">×</button>
+    <div class="show-top ${prem ? "prem" : ""}"><img src="logo-white.webp" alt="Autowelt Prusseit"><span class="eyebrow">Dein Paket · ${cl.t}</span><h2 style="margin-top:12px">${r.pk.k === "basis" ? "Basis" : r.pk.t}</h2><p>${r.pk.claim}</p></div>
+    <div class="show-body"><ul>${items.map((x, i) => `<li style="animation-delay:${200 + i * 70}ms"><i>${I.check.replace("<svg", '<svg width="14" height="14"')}</i><span>${esc(x.t)}${x.d ? `<small>${esc(x.d)}</small>` : ""}</span></li>`).join("")}</ul>
+      <div class="show-tot"><div><span>Dein Preis</span>${r.saving > 0 ? `<div class="sv">Du sparst ${eur(r.saving)} gegenüber einzeln</div>` : ""}</div><b>0 €</b></div></div></div>`;
+  box.hidden = false;
+  countTo(box.querySelector(".show-tot b"), r.total);
+  const close = () => { box.hidden = true; };
+  box.querySelector(".show-x").onclick = close;
+  box.onclick = e => { if (e.target === box) close(); };
+}
+$("#cfReset").onclick = () => { S.cls = "mittel"; S.extra.clear(); pickPack("plus"); window.scrollTo({ top:0, behavior:"smooth" }); };
+$("#toConf").onclick = () => view("vConf");
+
+/* ================= Ansichten ================= */
+function view(id){
+  ["vAuth","vNo","vStart","vConf"].forEach(v => $("#" + v).hidden = v !== id);
+  $("#tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === id));
+  if (id === "vStart"){ startBuilt = false; renderStart(); }
+  if (id === "vConf") renderConf();
+  window.scrollTo(0, 0);
+}
+$("#tabs").querySelectorAll("button").forEach(b => b.onclick = () => view(b.dataset.v));
+addEventListener("resize", syncCls);
+
+/* ================= Anmeldung ================= */
+let signup = false;
+function setAuth(up){
+  signup = up;
+  $("#authTitle").textContent = up ? "Konto anlegen" : "Pakete";
+  $("#authLede").textContent = up ? "Mit deiner Firmenadresse oder der Adresse, die die Autowelt Prusseit für dich freigeschaltet hat." : "Melde dich mit deiner E-Mail und deinem Passwort an.";
+  $("#authNameRow").hidden = !up; $("#authGo").textContent = up ? "Konto anlegen" : "Anmelden";
+  $("#authPw").autocomplete = up ? "new-password" : "current-password";
+  $("#authSwitchTx").textContent = up ? "Schon ein Konto?" : "Zum ersten Mal hier?";
+  $("#authSwitch").textContent = up ? "Anmelden" : "Konto anlegen"; $("#authErr").hidden = true;
+}
+$("#authSwitch").onclick = () => setAuth(!signup);
+const authMsg = e => { const m = (e?.message||String(e)).toLowerCase();
+  if (m.includes("invalid login")) return "E-Mail oder Passwort stimmt nicht.";
+  if (m.includes("autowelt-prusseit") || m.includes("database error saving new user")) return "Diese Adresse ist nicht freigeschaltet. Bitte bei der Autowelt Prusseit melden.";
+  if (m.includes("already registered")) return "Für diese Adresse gibt es schon ein Konto. Bitte anmelden.";
+  if (m.includes("password")) return "Das Passwort muss mindestens 8 Zeichen haben.";
+  if (m.includes("email not confirmed")) return "Bitte zuerst den Link in der Bestätigungs-Mail öffnen.";
+  return "Das hat nicht geklappt: " + (e?.message||e); };
+$("#authGo").onclick = async () => {
+  const email = $("#authMail").value.trim().toLowerCase(), password = $("#authPw").value, name = $("#authName").value.trim(), err = $("#authErr");
+  err.hidden = true; err.className = "toast err";
+  if (signup && !name){ err.textContent = "Bitte deinen Namen eintragen."; err.hidden = false; return; }
+  if (password.length < 8){ err.textContent = "Das Passwort muss mindestens 8 Zeichen haben."; err.hidden = false; return; }
+  const b = $("#authGo"); b.disabled = true; b.classList.add("busy");
+  try {
+    const r = signup ? await sb.auth.signUp({ email, password, options:{ data:{ full_name:name }, emailRedirectTo: location.href.split("?")[0] } })
+                     : await sb.auth.signInWithPassword({ email, password });
+    if (r.error) throw r.error;
+    if (signup && !r.data.session){ err.className = "toast"; err.textContent = "Fast geschafft: Bitte den Link in der Mail an " + email + " öffnen."; err.hidden = false; }
+  } catch(e){ err.textContent = authMsg(e); err.hidden = false; }
+  finally { b.disabled = false; b.classList.remove("busy"); }
+};
+$("#authPw").addEventListener("keydown", e => { if (e.key === "Enter") $("#authGo").click(); });
+$("#logout").onclick = () => sb.auth.signOut();
+
+let me = null;
+async function onSession(s){
+  if (!s){ me = null; document.body.classList.add("authing"); $("#userBar").hidden = true; $("#tabs").hidden = true; view("vAuth"); return; }
+  if (me?.id === s.user.id) return;
+  let { data, error } = await sb.from("profiles").select("id,email,full_name,role,can_sign,can_deliver,can_packages").eq("id", s.user.id).single();
+  if (error && /can_packages|column/i.test(error.message || "")) ({ data } = await sb.from("profiles").select("id,email,full_name,role,can_sign,can_deliver").eq("id", s.user.id).single()); // vor Migration 0017
+  if (!data){ await sb.auth.signOut(); return; }
+  me = data;
+  document.body.classList.remove("authing");
+  const admin = me.role === "admin";
+  $("#userBar").hidden = false; $("#userAv").textContent = initials(me.full_name || me.email); $("#userAv").title = me.full_name || me.email;
+  $("#toSign").hidden = !(admin || me.can_sign !== false);
+  $("#toDel").hidden = !(admin || me.can_deliver);
+  if (!(admin || me.can_packages)){ $("#tabs").hidden = true; view("vNo"); return; }
+  $("#tabs").hidden = false;
+  view("vStart");
+}
+sb.auth.onAuthStateChange((_e, s) => setTimeout(() => onSession(s), 0));
+</script>
+</body>
+</html>
