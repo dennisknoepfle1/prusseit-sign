@@ -488,6 +488,10 @@ body.customer .steps,body.customer .user{visibility:hidden}
 .pkc-grid .h{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .pkc-grid input[type=number]{width:100%;box-sizing:border-box;min-width:0}
 .pkc-grid .all{grid-column:span 2;font-size:12px;color:var(--muted)}
+.pkc-pts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pkc-pts label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.pkc-pts small{font-weight:400;color:var(--muted)}
+.pkc-pts textarea{width:100%;box-sizing:border-box;font:13px/1.45 inherit;font-family:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line, #ddd);resize:vertical}
 .pkc-sub{font-family:var(--f-display);font-size:18px;text-transform:uppercase;margin-top:6px}
 .chk .rules{margin-top:12px;display:flex;flex-direction:column;gap:12px;font-size:14px}
 .chk .rules .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -2942,8 +2946,12 @@ async function pkCfgUi(){
     h += '<div class="row">' + Object.entries(MODS).filter(([k, m]) => !m.part).map(([k, m]) => `<label><input type="checkbox" data-pk="${pk.k}" data-m="${k}" ${pk.mods.includes(k) ? "checked" : ""}> ${m.t}</label>`).join("") + '</div>';
     h += `<div class="row"><label>Zulassung im Paket <select data-pkreg="${pk.k}"><option value="">keine</option>${Object.entries(REG).filter(([k]) => k !== "self").map(([k, r]) => `<option value="${k}" ${pk.reg === k ? "selected" : ""}>${r.t}</option>`).join("")}</select></label></div>`;
   }
+  const { GROUPS, POINTS } = PKD;
+  h += '<div class="pkc-sub">Leistungen je Baustein</div><p class="hint" style="margin:0">Eine Leistung pro Zeile. Was hier steht, sieht der Kunde und unterschreibt es in der Paketvereinbarung mit, also nur eintragen, was wirklich bei jedem Fahrzeug passiert. „Geprüft und straßensicher“ gilt für alle Pakete, „Service und Betreuung“ nur für Plus und Premium.</p><div class="pkc-pts">'
+    + Object.keys(GROUPS).map(k => `<label><span>${GROUPS[k].t}${MODS[k] || REG[k] ? ((MODS[k] || REG[k]).t !== GROUPS[k].t ? ` <small>(${(MODS[k] || REG[k]).t})</small>` : "") : k === "base" ? " <small>(alle Pakete)</small>" : " <small>(Plus und Premium)</small>"} · <b data-ptn="${k}">${POINTS[k].length}</b></span><textarea data-pt="${k}" rows="${Math.min(16, POINTS[k].length + 1)}">${POINTS[k].map(x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;")).join("\n")}</textarea></label>`).join("") + '</div>';
   h += '<div class="row"><button class="btn small primary" id="pkCfgGo">Speichern</button><button class="btn small" id="pkCfgReset">Auf Standard zurücksetzen</button></div><p class="toast" id="pkCfgMsg" hidden></p>';
   host.innerHTML = h;
+  host.querySelectorAll("[data-pt]").forEach(t => t.oninput = () => { host.querySelector(`[data-ptn="${t.dataset.pt}"]`).textContent = t.value.split("\n").filter(x => x.trim()).length; });
   const msg = (t, ok) => { const m = $("#pkCfgMsg"); m.hidden = false; m.className = "toast" + (ok ? "" : " err"); m.textContent = t; };
   const store = async cfg => { const r = await sb.from("package_config").update({ data:cfg, updated_at:new Date().toISOString(), updated_by:me.id }).eq("id", true);
     if (r.error) return msg("Hat nicht geklappt: " + r.error.message); PKD.applyConfig(cfg); msg(cfg ? "Gespeichert. Gilt ab dem nächsten Öffnen der Pakete." : "Auf Standard zurückgesetzt.", true); };
@@ -2953,6 +2961,7 @@ async function pkCfgUi(){
     for (const k of Object.keys(REG)) cfg.reg[k] = { p:v("r." + k) };
     for (const pk of PACKS.filter(p => p.k !== "basis")) cfg.packs[pk.k] = { price:Object.fromEntries(cls.map(c => [c, v("p." + pk.k + "." + c)])),
       mods:[...host.querySelectorAll(`[data-pk="${pk.k}"]:checked`)].map(x => x.dataset.m), reg:host.querySelector(`[data-pkreg="${pk.k}"]`).value || null };
+    cfg.points = Object.fromEntries([...host.querySelectorAll("[data-pt]")].map(t => [t.dataset.pt, t.value.split("\n").map(x => x.trim()).filter(Boolean)]));
     store(cfg);
   };
   $("#pkCfgReset").onclick = async () => { if (!confirm("Alle Preise und Paketinhalte auf die Standardwerte zurücksetzen?")) return; await store(null); $("#pkCfgBox").dataset.built = ""; pkCfgUi(); $("#pkCfgBox").open = true; };
