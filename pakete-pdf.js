@@ -85,7 +85,8 @@
 
     // Vereinbarung
     const text = "Der Käufer beauftragt die Autowelt Prusseit GmbH zusätzlich zum Kauf des oben genannten Fahrzeugs mit den aufgeführten Leistungen zum angegebenen Gesamtbetrag. "
-      + "Diese Paketvereinbarung ist Anlage und Bestandteil des Kaufvertrags " + (meta.vorgang || "") + ". Die Leistungen werden bis zur Übergabe des Fahrzeugs erbracht, "
+      + "Diese Paketvereinbarung ist Anlage und Bestandteil des Kaufvertrags " + (meta.vorgang || "") + ". Der Gesamtbetrag ist im Kaufvertrag bei den Zusatzleistungen gesondert ausgewiesen "
+      + "und im Gesamtpreis des Kaufvertrags enthalten, er wird nicht zusätzlich berechnet. Die Leistungen werden bis zur Übergabe des Fahrzeugs erbracht, "
       + "Leistungen mit späterem Termin (z. B. Räderwechsel zum Saisonwechsel) nach Absprache.";
     wrap(text, F, 9.5, R - L).forEach(s => { t(s, L, y, { size: 9.5 }); y -= 13.5; });
 

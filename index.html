@@ -1158,7 +1158,7 @@ function pkUi(){
   list.forEach(o => { const op = document.createElement("option"); op.value = o.id; op.textContent = lab(o); sel.appendChild(op); });
   sel.value = S.offer?.id || "";
   row.classList.toggle("ok", !!S.offer);
-  $("#pkHint").textContent = S.offer ? "✓ " + (S.offerManual ? "Ausgewählt" : "Passt zum Kunden") + ": " + (S.offer.vehicle ? S.offer.vehicle + ". " : "") + "Kommt als Paketvereinbarung an den Vertrag und wird mit unterschrieben."
+  $("#pkHint").textContent = S.offer ? "✓ " + (S.offerManual ? "Ausgewählt" : "Passt zum Kunden") + ": " + (S.offer.vehicle ? S.offer.vehicle + ". " : "") + "Kommt als Paketvereinbarung an den Vertrag und wird mit unterschrieben. Bitte " + eurF(+S.offer.total) + " im Kaufvertrag bei den Zusatzleistungen ausweisen."
     : "Im Konfigurator gespeicherte Pakete. Passendes auswählen, dann unterschreibt der Kunde es mit.";
 }
 $("#pkSel").addEventListener("change", e => { S.offerManual = true; S.offer = OFFERS.find(o => o.id === e.target.value) || null; quickShow(); });
