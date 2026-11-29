@@ -209,6 +209,8 @@ p{margin:0}
 .docrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 16px;border:1px dashed var(--line-2);border-radius:var(--r-sm);background:var(--surface-2);transition:border-color .25s,background .25s}
 .docrow .hint{grid-column:1;min-width:0;overflow-wrap:anywhere}
 .docrow .btn{grid-column:2;grid-row:1/span 2}
+.docrow select{grid-column:2;grid-row:1/span 2;min-height:44px;max-width:300px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:0 10px;font-size:15px}
+.pkrow.ok{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
 .docrow.ok{border-style:solid;border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:var(--ok-soft)}
 .docrow.ok .hint{color:var(--ok)}
 .docrow .label em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--red);margin-left:6px}
@@ -474,6 +476,19 @@ body.customer .steps,body.customer .user{visibility:hidden}
 .chk details{border-top:1px solid var(--line);padding-top:12px}
 .chk details details{border-top:0;padding-top:0}
 .chk summary{cursor:pointer;color:var(--muted);font-size:14px}
+.pk-mix{display:flex;height:34px;border-radius:10px;overflow:hidden;margin-top:14px;background:var(--surface-2);border:1px solid var(--line)}
+.pk-mix i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:700;color:#fff;min-width:0;white-space:nowrap;overflow:hidden;animation:grow .8s var(--ease-out) backwards;transform-origin:left}
+.pk-mix i.basis{background:#8E8689}.pk-mix i.plus{background:var(--red)}.pk-mix i.premium{background:#B8913D}.pk-mix i.none{background:transparent;color:var(--muted)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.pk-tab{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+.pk-tab th,.pk-tab td{padding:9px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.pk-tab th:first-child,.pk-tab td:first-child{text-align:left;white-space:normal}
+.pk-tab th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;border-top:0}
+.pkc-grid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(70px,1fr));gap:6px 10px;align-items:center}
+.pkc-grid .h{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.pkc-grid input[type=number]{width:100%;box-sizing:border-box;min-width:0}
+.pkc-grid .all{grid-column:span 2;font-size:12px;color:var(--muted)}
+.pkc-sub{font-family:var(--f-display);font-size:18px;text-transform:uppercase;margin-top:6px}
 .chk .rules{margin-top:12px;display:flex;flex-direction:column;gap:12px;font-size:14px}
 .chk .rules .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chk .rules input,.chk .rules select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);min-width:0}
@@ -582,6 +597,16 @@ body.customer .steps,body.customer .user{visibility:hidden}
       <div class="panel"><h3>Verkäufe pro Woche</h3><div class="bars" id="dashBars"></div></div>
       <div class="panel"><h3 id="rankHead">Verkäufer diesen Monat</h3><ol class="rank" id="dashRank"></ol></div>
     </div>
+    <div class="panel chk" id="pkBox" hidden>
+      <h3>Pakete</h3>
+      <p class="hint" style="margin:0" id="pkLede">Pakete aus dem Konfigurator, die mit einem Kaufvertrag unterschrieben wurden.</p>
+      <div class="stats dash-kpi" id="pkKpi" style="margin-top:14px"></div>
+      <div class="pk-mix" id="pkMix"></div>
+      <table class="pk-tab" id="pkTab"></table>
+      <details id="pkCfgBox"><summary>Preise und Paketinhalte bearbeiten</summary>
+        <div class="rules" id="pkCfg"></div>
+      </details>
+    </div>
     <div class="panel" style="margin-top:16px"><h3>Gerade offen<span class="live-dot" title="Aktualisiert sich automatisch"></span></h3><div class="arch" id="dashOpen"></div></div>
     <div class="panel chk" id="rvBox">
       <h3>Bewertungsmail an Kunden</h3>
@@ -649,6 +674,7 @@ body.customer .steps,body.customer .user{visibility:hidden}
           <div class="docrow req" id="cvRow"><span class="label">CarVertical-Bericht <em>Pflicht</em></span><span class="hint" id="cvName"></span><label class="btn small file">PDF wählen<input type="file" id="cvIn" accept="application/pdf"></label></div>
           <div class="docrow req" id="cfRow"><span class="label">Carfax-Bericht <em>Pflicht</em></span><span class="hint" id="cfName"></span><label class="btn small file">PDF wählen<input type="file" id="cfIn" accept="application/pdf"></label></div>
           <div class="docrow"><span class="label">Weitere Anlagen (optional)</span><span class="hint">Werden nach den Berichten ans Vertragsende angehängt und Vertragsbestandteil.</span><label class="btn small file">Anlage hinzufügen<input type="file" id="attIn" accept="application/pdf" multiple></label></div>
+          <div class="docrow pkrow" id="pkRow" hidden><span class="label">Paket aus dem Konfigurator</span><span class="hint" id="pkHint"></span><select id="pkSel" aria-label="Paket"></select></div>
           <ul class="list" id="attList"></ul>
           <p class="rep-miss" id="repMiss" hidden></p>
         </div>
@@ -804,6 +830,8 @@ body.customer .steps,body.customer .user{visibility:hidden}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="confetti.js"></script>
+<script src="pakete-data.js"></script>
+<script src="pakete-pdf.js"></script>
 <script>
 (() => {
 const $ = s => document.querySelector(s);
@@ -1106,13 +1134,43 @@ function applyKvData(d){
   if (got.length) h.textContent = "✓ Aus dem Vertrag übernommen: " + got.join(", ").replace(/, ([^,]*)$/, " und $1") + ". Bitte kurz prüfen.";
   quickShow();
 }
+/* Paket aus dem Konfigurator (pakete.html): offene Pakete des Verkäufers; passendes wird über den Kundennamen vorgeschlagen */
+let OFFERS = [];
+async function loadOffers(){
+  try { const { data, error } = await sb.from("package_offers").select("*").eq("status", "open").order("created_at", { ascending:false }).limit(100);
+    OFFERS = error ? [] : data; } catch { OFFERS = []; }
+  pkUi();
+}
+const pkName = s => normName(s).split(" ").filter(w => w.length > 1).sort().join(" ");
+function pkMatch(){
+  let kd; try { kd = pkName($("#mKd").value); } catch { return null; } if (!kd) return null;
+  const words = kd.split(" ");
+  return OFFERS.find(o => pkName(o.customer_name) === kd) || OFFERS.find(o => { const a = pkName(o.customer_name).split(" "); return a.length > 1 && a.every(w => words.includes(w)); }) || null;
+}
+function pkUi(){
+  const row = $("#pkRow"), sel = $("#pkSel"); if (!row) return;
+  if (!S.offerManual){ const m = pkMatch(); if (m) S.offer = m; else if (S.offer && !OFFERS.includes(S.offer)) S.offer = null; }
+  row.hidden = !OFFERS.length && !S.offer;
+  const eurF = n => new Intl.NumberFormat("de-DE").format(n) + " €";
+  const lab = o => o.customer_name + " · " + (PKPDF.PACK_T[o.pack] || o.pack) + " · " + eurF(+o.total);
+  const list = S.offer && !OFFERS.includes(S.offer) ? [S.offer, ...OFFERS] : OFFERS;
+  sel.innerHTML = '<option value="">Kein Paket</option>';
+  list.forEach(o => { const op = document.createElement("option"); op.value = o.id; op.textContent = lab(o); sel.appendChild(op); });
+  sel.value = S.offer?.id || "";
+  row.classList.toggle("ok", !!S.offer);
+  $("#pkHint").textContent = S.offer ? "✓ " + (S.offerManual ? "Ausgewählt" : "Passt zum Kunden") + ": " + (S.offer.vehicle ? S.offer.vehicle + ". " : "") + "Kommt als Paketvereinbarung an den Vertrag und wird mit unterschrieben."
+    : "Im Konfigurator gespeicherte Pakete. Passendes auswählen, dann unterschreibt der Kunde es mit.";
+}
+$("#pkSel").addEventListener("change", e => { S.offerManual = true; S.offer = OFFERS.find(o => o.id === e.target.value) || null; quickShow(); });
+
 /* Ein-Tipp-Start: alles erkannt → nur noch bestätigen */
 function quickShow(){
+  pkUi();
   const q = $("#quickBox"); if (!q) return;
   const kd = $("#mKd").value.trim(), fz = $("#mFz").value.trim(), nr = $("#mNr").value.trim(), mail = $("#mMail").value.trim();
   q.hidden = !(S.kv && kd);
   if (q.hidden) return;
-  const rows = [["Vorgang", nr || "–"], ["Kunde", kd], ["E-Mail", mail || "fehlt"], ["Fahrzeug", fz || "–"], ["Dokumente", repIssues().length ? "fehlt: " + repIssues().map(x => x.short).join(", ") : "Kaufvertrag + CarVertical + Carfax" + (S.atts.length ? " + " + S.atts.length + (S.atts.length === 1 ? " weitere Anlage" : " weitere Anlagen") : "")]];
+  const rows = [["Vorgang", nr || "–"], ["Kunde", kd], ["E-Mail", mail || "fehlt"], ["Fahrzeug", fz || "–"], ...(S.offer ? [["Paket", (PKPDF.PACK_T[S.offer.pack] || S.offer.pack) + " · " + new Intl.NumberFormat("de-DE").format(S.offer.total) + " € (wird mit unterschrieben)"]] : []), ["Dokumente", repIssues().length ? "fehlt: " + repIssues().map(x => x.short).join(", ") : "Kaufvertrag + CarVertical + Carfax" + (S.atts.length ? " + " + S.atts.length + (S.atts.length === 1 ? " weitere Anlage" : " weitere Anlagen") : "")]];
   const dl = $("#quickList"); dl.innerHTML = "";
   rows.forEach(([k,v]) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v; if (v === "fehlt" || /^fehlt:/.test(v)) dd.className = "warn"; dl.append(dt, dd); });
   q.classList.remove("pop"); void q.offsetWidth; q.classList.add("pop");
@@ -1166,6 +1224,7 @@ async function loadDoc(bytes, fields, name, opt={}){
       const auto = await detectFields(opt.kvBytes || bytes, opt.kvPages || S.pageSizes.length);
       S.imagePages = auto.imagePages;
       fields = fields.concat(auto);
+      if (opt.extra) fields = fields.concat(opt.extra); // z. B. Unterschriften der Paketvereinbarung
       S.autoCount = { sig:auto.filter(isSig).length, text:auto.filter(f => f.kind==="text").length };
       S.autoSigs = auto.filter(isSig).map(f => ({ id:f.id, page:f.page, role:f.role }));
     }
@@ -1587,7 +1646,15 @@ $("#startDeal").addEventListener("click", async () => {
     if (!(await reportsOk())) return;
     const bad = repIssues().map(x => x.k); // mit Notfreigabe: Berichte zu einem anderen Fahrzeug nicht anhängen
     const reps = [["cv", S.cv], ["cf", S.cf]].filter(([k,r]) => r && !bad.includes(k));
-    const parts = [S.kv, ...reps.map(([,r]) => r), ...S.atts];
+    let pkPart = null;
+    if (S.offer){
+      try {
+        const logo = await fetch("vorlagen/logo-doc.png").then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+        const built = await PKPDF.build(PDFLib, logo, S.offer, S.meta);
+        pkPart = { name:"Paketvereinbarung " + (PKPDF.PACK_T[S.offer.pack] || "") + ".pdf", bytes:built.bytes, pages:built.pages, fields:built.fields, offer:S.offer };
+      } catch(e){ console.error(e); err.textContent = "Die Paketvereinbarung konnte nicht erstellt werden: " + (e.message||e); err.hidden = false; return; }
+    }
+    const parts = [S.kv, ...(pkPart ? [pkPart] : []), ...reps.map(([,r]) => r), ...S.atts];
     let bytes = S.kv.bytes;
     if (parts.length > 1){
       const out = await PDFLib.PDFDocument.create();
@@ -1600,11 +1667,18 @@ $("#startDeal").addEventListener("click", async () => {
     let from = 1;
     S.parts = [];
     for (const [i,p] of parts.entries()){
-      const rep = i && i <= reps.length ? REP[reps[i-1][0]] : null;
-      S.parts.push({ kind: i ? "Anlage " + i + (rep ? " (" + rep + ")" : "") : "Kaufvertrag", name:p.name, from, to:from+p.pages-1, sha256: await sha256(p.bytes), ...(rep ? { report:rep, vin:p.vin || null } : {}) });
+      const repK = reps.find(([,r]) => r === p)?.[0], rep = repK ? REP[repK] : null;
+      S.parts.push({ kind: i ? "Anlage " + i + (rep ? " (" + rep + ")" : p === pkPart ? " (Paketvereinbarung)" : "") : "Kaufvertrag", name:p.name, from, to:from+p.pages-1, sha256: await sha256(p.bytes), ...(rep ? { report:rep, vin:p.vin || null } : {}), ...(p === pkPart ? { offer:pkPart.offer.id } : {}) });
       from += p.pages;
     }
-    await loadDoc(bytes, [], S.kv.name.replace(/\.pdf$/i,"") + "_unterschrieben.pdf", { kvPages:S.kv.pages, kvBytes:S.kv.bytes });
+    const extra = pkPart ? pkPart.fields.map(f => ({ ...f, page:S.kv.pages + f.page })) : null;
+    await loadDoc(bytes, [], S.kv.name.replace(/\.pdf$/i,"") + "_unterschrieben.pdf", { kvPages:S.kv.pages, kvBytes:S.kv.bytes, extra });
+    if (pkPart && S.dealId){
+      const off = pkPart.offer, u = await sb.from("package_offers").update({ deal_id:S.dealId, status:"linked" }).eq("id", off.id);
+      if (u.error) console.warn("Paket verknüpfen", u.error);
+      audit("package_linked", { offer:off.id, pack:off.pack, total:off.total, items:(off.items || []).map(i => i.t) });
+      OFFERS = OFFERS.filter(o => o.id !== off.id);
+    }
   } catch(e){ console.error(e); err.textContent = "Zusammenfügen hat nicht geklappt: " + (e.message||e); err.hidden = false; }
   finally { b.disabled = !S.kv; b.innerHTML = 'Weiter zu den Feldern <span class="arrow">→</span>'; }
 });
@@ -2220,7 +2294,7 @@ async function sendContract(resend){
   finally { b.disabled = false; }
 }
 $("#sendMail").addEventListener("click", () => sendContract(S.sent));
-function resetDeal(){ clearTimeout(S.watchT); if ($("#qrPanel").classList.contains("big")){ $("#qrPanel").classList.remove("big"); document.body.style.overflow = ""; } S.sellerEmail = null; Object.values(AUTO).forEach(([q]) => { delete $(q).dataset.auto; $(q).classList.remove("autofill"); }); $("#autoHint").hidden = true; S.printName = ""; S.ocrBusy = false; S.kvOcr = null; S.phase = "vk"; views.forEach(v => { v.io.disconnect(); v.pdf.destroy(); }); views.clear(); S.orig=null; S.fields=[]; S.locked=false; S.dbLocked=false; S.dealId=null; S.final=null; S.maxStep=1; $("#viewer").innerHTML=""; $("#finalViewer").innerHTML=""; ["#mNr","#mKd","#mMail","#mFz"].forEach(q => $(q).value = ""); S.kv = null; S.atts = []; S.cv = null; S.cf = null; S.waiver = null; $("#cvIn").value = ""; $("#cfIn").value = ""; S.parts = null; S.kvData = null; S.autoSigs = null; $("#quickBox").hidden = true; S.sealed = null; S.finalHash = null; S.draftReady = false; S.actField = null; S.fresh = null; $("#pdfIn").value = ""; $("#attIn").value = ""; $("#mailAddr").value = ""; showDocs(); }
+function resetDeal(){ clearTimeout(S.watchT); if ($("#qrPanel").classList.contains("big")){ $("#qrPanel").classList.remove("big"); document.body.style.overflow = ""; } S.sellerEmail = null; Object.values(AUTO).forEach(([q]) => { delete $(q).dataset.auto; $(q).classList.remove("autofill"); }); $("#autoHint").hidden = true; S.printName = ""; S.ocrBusy = false; S.kvOcr = null; S.phase = "vk"; views.forEach(v => { v.io.disconnect(); v.pdf.destroy(); }); views.clear(); S.orig=null; S.fields=[]; S.locked=false; S.dbLocked=false; S.dealId=null; S.final=null; S.maxStep=1; $("#viewer").innerHTML=""; $("#finalViewer").innerHTML=""; ["#mNr","#mKd","#mMail","#mFz"].forEach(q => $(q).value = ""); S.kv = null; S.atts = []; S.cv = null; S.cf = null; S.waiver = null; $("#cvIn").value = ""; $("#cfIn").value = ""; S.parts = null; S.kvData = null; S.autoSigs = null; $("#quickBox").hidden = true; S.sealed = null; S.finalHash = null; S.draftReady = false; S.actField = null; S.fresh = null; $("#pdfIn").value = ""; $("#attIn").value = ""; $("#mailAddr").value = ""; S.offer = null; S.offerManual = false; showDocs(); if (me) loadOffers(); }
 $("#restart").addEventListener("click", () => { resetDeal(); go(1); });
 
 /* ---------- Anmeldung ---------- */
@@ -2566,6 +2640,8 @@ async function cancelDeal(r){
   if (error){ alert("Stornieren hat nicht geklappt: " + error.message); return; }
   if (r.status === "remote") await sb.from("sign_requests").update({ status:"cancelled" }).eq("deal_id", r.id).eq("status","pending");
   await sb.from("audit_events").insert({ deal_id:r.id, event:"cancelled", details:{ by:me.email, ua:navigator.userAgent } });
+  // Ein Paket an diesem Vertrag steht wieder zur Auswahl (z. B. für den neu erstellten Vertrag)
+  await sb.from("package_offers").update({ deal_id:null, status:"open" }).eq("deal_id", r.id).then(x => x.error && console.warn("Paket lösen", x.error));
 }
 $("#saveDraft").addEventListener("click", async () => {
   document.activeElement?.blur?.();
@@ -2813,11 +2889,75 @@ async function showDash(quiet){
   });
   loadChecks().catch(e => console.warn("Prüfung", e));
   loadReviewBox().catch(e => console.warn("Bewertungsmail", e));
+  loadPkDash(sold).catch(e => console.warn("Pakete", e));
   if (!quiet) loadAccess().catch(e => console.warn("Zugänge", e));
   $("#dashLede").textContent = sold.length + " Verkäufe insgesamt · aktualisiert " + new Intl.DateTimeFormat("de-DE", { timeStyle:"short", timeZone:TZ }).format(now) + " Uhr";
   clearTimeout(dashTimer);
   dashTimer = setTimeout(() => { if (!$("#sD").hidden && !document.hidden) showDash(true); else if (!$("#sD").hidden) dashTimer = setTimeout(() => showDash(true), 5000); }, 30000);
 }
+/* Pakete im Dashboard: Paketquote, Zusatzumsatz, Preise bearbeiten */
+async function loadPkDash(sold){
+  const box = $("#pkBox");
+  const { data:offers, error } = await sb.from("package_offers").select("id,seller_id,pack,total,status,deal_id,created_at,profiles(full_name,email)").neq("status", "cancelled").limit(5000);
+  if (error){ box.hidden = true; return; } // vor Migration 0018
+  box.hidden = false;
+  const now = new Date(), mon0 = new Date(now.getFullYear(), now.getMonth(), 1);
+  const soldM = sold.filter(r => r.at >= mon0), byDeal = new Map(offers.filter(o => o.status === "linked" && o.deal_id).map(o => [o.deal_id, o]));
+  const withPk = soldM.filter(r => byDeal.has(r.id)).map(r => ({ r, o:byDeal.get(r.id) }));
+  const eurF = n => new Intl.NumberFormat("de-DE", { maximumFractionDigits:0 }).format(n) + " €";
+  const umsatz = withPk.reduce((s, x) => s + +x.o.total, 0);
+  const quote = soldM.length ? Math.round(withPk.filter(x => x.o.pack !== "basis").length / soldM.length * 100) : 0;
+  const kpi = $("#pkKpi"); kpi.innerHTML = "";
+  [[quote + " %", "Paketquote (Plus oder Premium)", true], [withPk.filter(x => x.o.pack !== "basis").length, "Pakete verkauft"], [eurF(umsatz), "Zusatzumsatz"], [withPk.length ? eurF(umsatz / soldM.length) : "–", "Ø je Verkauf"]].forEach(([n, l, acc]) => {
+    const d = document.createElement("div"); d.className = "stat" + (acc ? " acc" : ""); const b = document.createElement("b"); b.textContent = n; const sm = document.createElement("small"); sm.textContent = l; d.append(b, sm); kpi.appendChild(d); });
+  $("#pkLede").textContent = "Diesen Monat " + soldM.length + " Verkäufe, davon " + withPk.length + " mit Auswahl aus dem Konfigurator. Offen gespeichert: " + offers.filter(o => o.status === "open").length + ".";
+  const mix = { basis:0, plus:0, premium:0 }; withPk.forEach(x => mix[x.o.pack]++);
+  const none = soldM.length - withPk.length, all = Math.max(1, soldM.length);
+  $("#pkMix").innerHTML = [["premium","Premium"],["plus","Plus"],["basis","Basis"]].filter(([k]) => mix[k]).map(([k, t], i) => `<i class="${k}" style="width:${mix[k] / all * 100}%;animation-delay:${i * 80}ms">${t} ${mix[k]}</i>`).join("")
+    + (none ? `<i class="none" style="width:${none / all * 100}%">ohne Auswahl ${none}</i>` : "");
+  const by = {};
+  soldM.forEach(r => { const k = r.profiles?.full_name || r.profiles?.email || "Unbekannt"; const x = by[k] ||= { n:0, pk:0, u:0 }; x.n++; const o = byDeal.get(r.id); if (o){ if (o.pack !== "basis") x.pk++; x.u += +o.total; } });
+  const rows = Object.entries(by).sort((a, b) => b[1].u - a[1].u);
+  const tab = $("#pkTab"); tab.innerHTML = "";
+  if (rows.length){
+    const tr = (cells, th) => { const r = document.createElement("tr"); cells.forEach(c => { const e = document.createElement(th ? "th" : "td"); e.textContent = c; r.appendChild(e); }); tab.appendChild(r); };
+    tr(["Verkäufer", "Verkäufe", "Pakete", "Quote", "Zusatzumsatz"], true);
+    rows.forEach(([n, x]) => tr([n, x.n, x.pk, Math.round(x.pk / x.n * 100) + " %", eurF(x.u)]));
+  }
+  if (!$("#pkCfgBox").dataset.built) pkCfgUi();
+}
+async function pkCfgUi(){
+  const host = $("#pkCfg"); $("#pkCfgBox").dataset.built = "1";
+  const { data } = await sb.from("package_config").select("data").maybeSingle();
+  PKD.applyConfig(data?.data);
+  const { CLASSES, MODS, REG, PACKS } = PKD, cls = CLASSES.map(c => c.k);
+  const num = (id, v) => `<input type="number" min="0" step="1" data-id="${id}" value="${v}">`;
+  let h = '<p class="hint" style="margin:0">Gilt sofort für alle iPads (nach dem nächsten Öffnen der Pakete). Bereits gespeicherte oder unterschriebene Pakete behalten ihre Preise.</p>';
+  h += '<div class="pkc-sub">Bausteine</div><div class="pkc-grid"><span class="h">Baustein</span>' + CLASSES.map(c => `<span class="h">${c.t}</span>`).join("");
+  for (const [k, m] of Object.entries(MODS)) h += `<span>${m.t}</span>` + (typeof m.p === "number" ? `${num("m." + k, m.p)}<span class="all">für alle Klassen</span>` : cls.map(c => num("m." + k + "." + c, m.p[c])).join(""));
+  for (const [k, r] of Object.entries(REG)) h += `<span>${r.t}</span>${num("r." + k, r.p)}<span class="all">für alle Klassen</span>`;
+  h += '</div>';
+  for (const pk of PACKS.filter(p => p.k !== "basis")){
+    h += `<div class="pkc-sub">Paket ${pk.t}</div><div class="pkc-grid"><span>Paketpreis</span>` + cls.map(c => num("p." + pk.k + "." + c, pk.price[c])).join("") + '</div>';
+    h += '<div class="row">' + Object.entries(MODS).filter(([k, m]) => !m.part).map(([k, m]) => `<label><input type="checkbox" data-pk="${pk.k}" data-m="${k}" ${pk.mods.includes(k) ? "checked" : ""}> ${m.t}</label>`).join("") + '</div>';
+    h += `<div class="row"><label>Zulassung im Paket <select data-pkreg="${pk.k}"><option value="">keine</option>${Object.entries(REG).filter(([k]) => k !== "self").map(([k, r]) => `<option value="${k}" ${pk.reg === k ? "selected" : ""}>${r.t}</option>`).join("")}</select></label></div>`;
+  }
+  h += '<div class="row"><button class="btn small primary" id="pkCfgGo">Speichern</button><button class="btn small" id="pkCfgReset">Auf Standard zurücksetzen</button></div><p class="toast" id="pkCfgMsg" hidden></p>';
+  host.innerHTML = h;
+  const msg = (t, ok) => { const m = $("#pkCfgMsg"); m.hidden = false; m.className = "toast" + (ok ? "" : " err"); m.textContent = t; };
+  const store = async cfg => { const r = await sb.from("package_config").update({ data:cfg, updated_at:new Date().toISOString(), updated_by:me.id }).eq("id", true);
+    if (r.error) return msg("Hat nicht geklappt: " + r.error.message); PKD.applyConfig(cfg); msg(cfg ? "Gespeichert. Gilt ab dem nächsten Öffnen der Pakete." : "Auf Standard zurückgesetzt.", true); };
+  $("#pkCfgGo").onclick = () => {
+    const cfg = { mods:{}, reg:{}, packs:{} }, v = id => +host.querySelector(`[data-id="${id}"]`).value;
+    for (const [k, m] of Object.entries(MODS)) cfg.mods[k] = { p: typeof m.p === "number" ? v("m." + k) : Object.fromEntries(cls.map(c => [c, v("m." + k + "." + c)])) };
+    for (const k of Object.keys(REG)) cfg.reg[k] = { p:v("r." + k) };
+    for (const pk of PACKS.filter(p => p.k !== "basis")) cfg.packs[pk.k] = { price:Object.fromEntries(cls.map(c => [c, v("p." + pk.k + "." + c)])),
+      mods:[...host.querySelectorAll(`[data-pk="${pk.k}"]:checked`)].map(x => x.dataset.m), reg:host.querySelector(`[data-pkreg="${pk.k}"]`).value || null };
+    store(cfg);
+  };
+  $("#pkCfgReset").onclick = async () => { if (!confirm("Alle Preise und Paketinhalte auf die Standardwerte zurücksetzen?")) return; await store(null); $("#pkCfgBox").dataset.built = ""; pkCfgUi(); $("#pkCfgBox").open = true; };
+}
+
 /* Zugänge je Konto: Sign, Auslieferung, Pakete (nur Admins) */
 let PK_OK = false; // Spalte can_packages vorhanden (Migration 0017)
 async function loadAccess(){
