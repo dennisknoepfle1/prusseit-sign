@@ -106,7 +106,7 @@ main{position:relative;z-index:1;overflow-x:clip;max-width:1240px;margin:0 auto;
 .pk li.no i{background:transparent;border:1px solid var(--line-2)}
 .pk li b{font-weight:600}
 .pk .foot{margin-top:auto;padding-top:22px}
-/* Plus: hell, hervorgehoben */
+/* Plus: hell, hervorgehoben (das wollen wir am meisten verkaufen) */
 .pk.plus{background:linear-gradient(180deg,#FFFFFF,#F3EFF0);color:#16131A;border:0;transform:translateY(-14px) scale(1.02);box-shadow:0 30px 80px rgba(227,0,27,.28),0 0 0 1px rgba(255,255,255,.4)}
 .pk.plus .tier,.pk.plus .claim,.pk.plus .price .pre{color:#6A6265}
 .pk.plus ul{border-color:#E6E1E2}
@@ -114,12 +114,22 @@ main{position:relative;z-index:1;overflow-x:clip;max-width:1240px;margin:0 auto;
 .pk.plus .save{color:#1E7A4C}
 .pk.plus .save s{color:#8E8689}
 .pk .ribbon{position:absolute;top:22px;right:-38px;transform:rotate(35deg);background:linear-gradient(180deg,var(--red-hi),var(--red));color:#fff;font-family:var(--f-display);font-weight:700;letter-spacing:.14em;font-size:13px;padding:6px 46px;text-transform:uppercase;box-shadow:0 6px 16px rgba(227,0,27,.4)}
-/* Premium: schwarz mit Goldkante und Lichtstreifen */
-.pk.prem{background:radial-gradient(120% 80% at 100% 0%,rgba(233,199,123,.16),transparent 55%),linear-gradient(180deg,#141112,#0A0909);border:1px solid rgba(233,199,123,.35)}
+/* Premium: Gold. Goldkante mit wanderndem Glanz, warmer Schimmer, goldene Preise und Häkchen */
+.pk.prem{border:0;background:radial-gradient(130% 70% at 100% 0%,rgba(233,199,123,.30),transparent 55%),radial-gradient(90% 60% at 0% 100%,rgba(184,145,61,.16),transparent 60%),linear-gradient(180deg,#1B1610,#0C0A08);
+  box-shadow:0 34px 90px rgba(233,199,123,.20),0 0 0 1px rgba(233,199,123,.18),inset 0 1px 0 rgba(255,242,210,.25)}
+.pk.prem::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--ga,0deg),#6E5524,#E9C77B,#FFF2D2,#B8913D,#6E5524 40%,#E9C77B 70%,#6E5524);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:goldspin 7s linear infinite}
+@property --ga{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes goldspin{to{--ga:360deg}}
 .pk.prem .tier{color:var(--gold)}
-.pk.prem h2{background:linear-gradient(180deg,#FFF2D2,#E9C77B 55%,#B8913D);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pk.prem li i{background:rgba(233,199,123,.16);color:var(--gold)}
-.pk.prem::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:35%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);animation:sheen 6s ease-in-out 1.6s infinite;pointer-events:none}
+.pk.prem h2,.pk.prem .price b,.pk.prem .lc b{background:linear-gradient(180deg,#FFF2D2,#E9C77B 50%,#B8913D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pk.prem .claim{color:rgba(255,236,200,.72)}
+.pk.prem ul{border-color:rgba(233,199,123,.22)}
+.pk.prem li i{background:linear-gradient(180deg,#F3D98F,#C9A24E);color:#1B1408}
+.pk.prem li.no i{background:transparent;color:rgba(233,199,123,.4);border-color:rgba(233,199,123,.25)}
+.pk.prem::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,226,160,.13),transparent);animation:sheen 5s ease-in-out 1.6s infinite;pointer-events:none}
+.pk .crown{position:absolute;top:22px;right:22px;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:linear-gradient(180deg,#F3D98F,#C9A24E);color:#1B1408;font-family:var(--f-display);font-weight:800;letter-spacing:.12em;font-size:12px;text-transform:uppercase;box-shadow:0 6px 18px rgba(233,199,123,.35)}
 .pk.basis li i{color:var(--ink)}
 
 /* Referenzrahmen: was steckt wo drin */
@@ -131,11 +141,12 @@ main{position:relative;z-index:1;overflow-x:clip;max-width:1240px;margin:0 auto;
 .ref th,.ref td{padding:14px 18px;border-top:1px solid var(--line);text-align:center}
 .ref th:first-child,.ref td:first-child{text-align:left;padding-left:26px}
 .ref thead th{font-family:var(--f-display);font-size:20px;letter-spacing:.06em;text-transform:uppercase;border-top:0;color:var(--muted);font-weight:700}
-.ref thead th.p{color:#fff;background:rgba(227,0,27,.14)}
-.ref td.p{background:rgba(227,0,27,.07)}
+.ref thead th.p{color:#fff}
+.ref thead th.g{color:var(--gold)}
+.ref td.g{background:rgba(233,199,123,.06)}
 .ref td small{display:block;color:var(--dim);font-size:13px}
-.ref .yes{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--red);color:#fff}
-.ref .yes.g{background:rgba(233,199,123,.18);color:var(--gold)}
+.ref .yes{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(227,0,27,.8);color:#fff}
+.ref .yes.g{background:linear-gradient(180deg,#F3D98F,#C9A24E);color:#1B1408}
 .ref .yes.w{background:rgba(255,255,255,.1);color:#fff}
 .ref .opt{font-size:14px;color:var(--muted)}
 .ref .no{color:var(--dim)}
@@ -144,14 +155,14 @@ main{position:relative;z-index:1;overflow-x:clip;max-width:1240px;margin:0 auto;
 @media (min-width:760px){.ref-scroll{overflow:visible}}
 .ref{overflow:clip;scroll-margin-top:90px}
 .ref thead th{position:sticky;top:calc(75px + env(safe-area-inset-top,0px));z-index:2;background:#121214;padding-block:16px}
-.ref thead th.p{background:#2a1013}
+.ref thead th.g{background:#1d1912}
 .ref thead th small{display:block;font-family:var(--f-body);font-size:12px;letter-spacing:0;text-transform:none;color:var(--dim);font-weight:500;margin-top:2px}
 .ref tr.gh td{padding-top:26px;padding-bottom:12px;border-top:1px solid var(--line-2);background:rgba(255,255,255,.035)}
-.ref tr.gh td.p{background:rgba(227,0,27,.1)}
+.ref tr.gh td.g{background:rgba(233,199,123,.1)}
 .ref tr.gh td:first-child b{font-family:var(--f-display);font-size:22px;letter-spacing:.02em;text-transform:uppercase}
 .ref tr.gh td:first-child small{margin-top:3px}
-.ref .inc{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--red);color:#fff}
-.ref .inc.g{background:rgba(233,199,123,.18);color:var(--gold)}
+.ref .inc{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(227,0,27,.8);color:#fff}
+.ref .inc.g{background:linear-gradient(180deg,#F3D98F,#C9A24E);color:#1B1408}
 .ref .inc.w{background:rgba(255,255,255,.1)}
 .ref tr.pt td{padding-block:9px;font-size:15px}
 .ref tr.pt td:first-child{color:rgba(255,255,255,.86)}
@@ -171,7 +182,7 @@ main{position:relative;z-index:1;overflow-x:clip;max-width:1240px;margin:0 auto;
 .btn.busy::after{content:"";width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
 .pk .btn{width:100%;min-height:54px}
 .pk.plus .btn{background:#16131A;color:#fff;border-color:#16131A}
-.pk.prem .btn{border-color:rgba(233,199,123,.45);color:var(--gold)}
+.pk.prem .btn{background:linear-gradient(180deg,#F3D98F,#C9A24E);border-color:transparent;color:#1B1408;font-weight:700;box-shadow:0 10px 30px rgba(233,199,123,.25)}
 
 /* ===== Konfigurator ===== */
 .cf{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:26px;align-items:start}
@@ -374,11 +385,11 @@ body.authing .bar{display:none}
 .pk .lc{display:flex;align-items:flex-end;gap:12px;margin-top:22px}
 .pk .lc b{font-family:var(--f-display);font-weight:800;font-size:clamp(64px,6.6vw,96px);line-height:.8;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .pk .lc span{font-family:var(--f-display);font-weight:700;font-size:19px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);line-height:1.05}
-.pk.plus .lc b{color:var(--red)}.pk.plus .lc span{color:#6A6265}.pk.prem .lc b{color:var(--gold)}.pk.basis .lc b{color:var(--muted)}
+.pk.plus .lc b{color:var(--red)}.pk.plus .lc span{color:#6A6265}.pk.prem .lc span{color:rgba(233,199,123,.8)}.pk.basis .lc b{color:var(--muted)}
 .pk .lm{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden}
-.pk.plus .lm{background:#E9E3E4}
 .pk .lm i{display:block;height:100%;width:0;border-radius:6px;background:var(--dim);transition:width 1.4s var(--ease-out) .7s}
-.pk.plus .lm i{background:linear-gradient(90deg,var(--red),var(--red-hi))}.pk.prem .lm i{background:linear-gradient(90deg,#B8913D,var(--gold))}
+.pk.plus .lm{background:#E9E3E4}
+.pk.plus .lm i{background:linear-gradient(90deg,var(--red),var(--red-hi))}.pk.prem .lm{background:rgba(233,199,123,.14)}.pk.prem .lm i{background:linear-gradient(90deg,#B8913D,#FFF2D2,#E9C77B);box-shadow:0 0 12px rgba(233,199,123,.5)}
 .pk.plus li.no{color:#A8A0A2}.pk.plus li.no i{background:transparent;color:#B9B1B3;border:1px solid #DDD6D8}
 .pk li .n{margin-left:auto;font-family:var(--f-mono);font-size:13px;opacity:.6;padding-left:8px}
 .pk .allb{display:block;width:100%;margin-top:12px;background:none;border:0;color:inherit;font:600 15px var(--f-body);text-decoration:underline;text-underline-offset:4px;opacity:.7;cursor:pointer;min-height:40px}
@@ -645,7 +656,7 @@ function renderStart(){
       const list = all.map(g => { const m = mine.find(x => x.k === g.k);
         return m ? `<li><i>${I.check}</i><span>${esc(g.t)}</span><span class="n">${m.pts.length}</span></li>` : `<li class="no"><i>${I.x}</i><span>${esc(g.t)}</span><span class="n">–</span></li>`; }).join("");
       return `<article class="pk ${pk.k === "premium" ? "prem" : pk.k}">
-        ${pk.k === "plus" ? '<span class="ribbon">Empfohlen</span>' : ""}
+        ${pk.k === "plus" ? '<span class="ribbon">Empfohlen</span>' : pk.k === "premium" ? '<span class="crown">★ Premium</span>' : ""}
         <span class="tier">${pk.tier}</span><h2>${pk.t}</h2><p class="claim">${pk.claim}</p>
         <div class="price"><span class="pre">${pk.k === "basis" ? "Aufpreis" : "Paketpreis"}</span><b data-price="${pk.k}">0 €</b></div>
         <div class="save" data-save="${pk.k}"></div>
@@ -672,7 +683,7 @@ function renderStart(){
 function renderRef(){
   // Der lange Referenzrahmen: jede einzelne Leistung als eigene Zeile, gruppiert nach Baustein.
   const c = S.cls, ks = PACKS.map(p => p.k), sets = PACKS.map(p => groupsFor({ pack:p.k }).map(g => g.k));
-  const tone = ["w", "", "g"], pc = i => ks[i] === "plus" ? "p" : "";
+  const tone = ["w", "", "g"], pc = i => ks[i] === "plus" ? "p" : ks[i] === "premium" ? "g" : "";
   const yes = i => `<span class="yes ${tone[i]}">${I.check.replace("<svg", '<svg width="14" height="14"')}</span>`;
   const price = k => MODS[k] ? eur(pOf(MODS[k], c)) : REG[k] ? eur(REG[k].p) : null;
   const all = groupsFor({ pack:"premium" }), total = all.reduce((s, g) => s + g.pts.length, 0);
