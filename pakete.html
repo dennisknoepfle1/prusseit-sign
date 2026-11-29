@@ -424,7 +424,6 @@ const MODS = {
 };
 // Zulassung: genau eine Variante
 const REG = {
-  zul:    { t:"Zulassung durch uns", d:"Wir melden das Fahrzeug für dich an", p:200, ic:"car" },
   zulpak: { t:"Zulassungspaket", d:"Deutschlandweite Online-Zulassung inklusive Wunschkennzeichen", p:240, ic:"plate" },
   zulbp:  { t:"Zulassung + Bereitstellungspaket", d:"Mit Warndreieck, Verbandsmaterial und Warnweste", p:280, ic:"kit" },
   self:   { t:"Kunde lässt selbst zu", d:"Bearbeitungsgebühr, weil die Abwicklung länger dauert", p:40, ic:"user" },
@@ -549,7 +548,7 @@ function renderRef(){
 function pickPack(k){
   S.pack = k; const pk = PACKS.find(p => p.k === k);
   for (const m of [...S.extra]) if (incl(pk.mods, m)) S.extra.delete(m);
-  S.reg = pk.reg || (S.reg && S.reg !== "zulbp" ? S.reg : "zul");
+  S.reg = pk.reg || (S.reg && S.reg !== "zulbp" ? S.reg : "zulpak");
   renderConf();
 }
 function calc(){
