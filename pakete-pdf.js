@@ -30,6 +30,7 @@
       if (cur) out.push(cur); return out;
     };
 
+    // Die Einzelleistungen (pts) zeigt nur die Kundenseite; in die Vereinbarung kommen bewusst nur die Bausteine.
     // Kopf
     if (logoPng) { const img = await doc.embedPng(logoPng); const h = 34, w = img.width / img.height * h; pg.drawImage(img, { x: L, y: H - 44 - h, width: w, height: h }); }
     t("ANLAGE ZUM KAUFVERTRAG", R, H - 58, { right: true, size: 8, b: true, c: mut });
@@ -62,7 +63,7 @@
 
     // Leistungen
     t("LEISTUNG", L, y, { size: 7.5, b: true, c: mut }); t("PREIS", R, y, { size: 7.5, b: true, c: mut, right: true }); y -= 8;
-    const items = (offer.items || []).filter(i => !i.part);
+    const items = (offer.items || []).filter(i => !i.part && !i.grp);
     items.forEach((it, n) => {
       const dl = it.d ? wrap(it.d, F, 8.5, R - L - 150) : [];
       const hgt = 22 + dl.length * 11;
