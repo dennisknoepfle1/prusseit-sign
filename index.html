@@ -552,6 +552,15 @@ body.customer .steps,body.customer .user{visibility:hidden}
         <button class="btn primary block" id="authGo">Anmelden</button>
         <p class="toast err" id="authErr" hidden></p>
         <p class="hint"><span id="authSwitchTx">Noch kein Konto?</span> <button class="linkbtn" id="authSwitch">Registrieren</button></p>
+        <p class="hint" id="authForgotRow"><button class="linkbtn" id="authForgot">Passwort vergessen?</button></p>
+      </div>
+      <div class="panel" id="pwNew" hidden>
+        <h1>Neues Passwort</h1>
+        <p class="hint" id="pwNewLede">Leg ein neues Passwort fest (mindestens 8 Zeichen).</p>
+        <label class="fld"><span class="label">Neues Passwort</span><input id="pwNew1" type="password" autocomplete="new-password"></label>
+        <label class="fld"><span class="label">Passwort wiederholen</span><input id="pwNew2" type="password" autocomplete="new-password"></label>
+        <button class="btn primary block" id="pwNewGo">Passwort speichern</button>
+        <p class="toast err" id="pwNewErr" hidden></p>
       </div>
       <p class="foot">Prusseit Sign · Elektronische Vertragsunterzeichnung</p>
     </div></div>
@@ -2318,7 +2327,7 @@ function setAuthMode(up){
   $("#authPw").autocomplete = up ? "new-password" : "current-password";
   $("#authSwitchTx").textContent = up ? "Schon registriert?" : "Noch kein Konto?";
   $("#authSwitch").textContent = up ? "Anmelden" : "Registrieren";
-  $("#authErr").hidden = true;
+  $("#authErr").hidden = true; $("#authForgotRow").hidden = up;
 }
 $("#authSwitch").addEventListener("click", () => setAuthMode(!signupMode));
 const authMsg = e => {
@@ -2347,6 +2356,38 @@ $("#authGo").addEventListener("click", async () => {
   finally { b.disabled = false; }
 });
 $("#authPw").addEventListener("keydown", e => { if (e.key==="Enter") $("#authGo").click(); });
+/* Passwort vergessen: Supabase schickt einen Link, der hierher zurückführt und "Neues Passwort" öffnet */
+let RECOVERY = /type=recovery/.test(location.hash);
+$("#authForgot").addEventListener("click", async () => {
+  const email = $("#authMail").value.trim().toLowerCase(), err = $("#authErr");
+  err.hidden = true; err.classList.add("err");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent = "Bitte oben zuerst deine E-Mail-Adresse eintragen."; err.hidden = false; return; }
+  const b = $("#authForgot"); b.disabled = true;
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if (error) throw error;
+    err.classList.remove("err"); err.textContent = "Falls es ein Konto für " + email + " gibt, ist jetzt eine Mail mit einem Link unterwegs. Öffne den Link auf diesem Gerät.";
+  } catch(e){ err.textContent = /rate|seconds/i.test(e?.message||"") ? "Bitte kurz warten und dann noch einmal versuchen." : "Das hat nicht geklappt: " + (e?.message||e); }
+  err.hidden = false; b.disabled = false;
+});
+function showPwNew(){
+  showAuth(); document.querySelector("#s0 .panel").hidden = true; $("#pwNew").hidden = false; animate($("#s0")); setTimeout(() => $("#pwNew1").focus(), 300);
+}
+$("#pwNewGo").addEventListener("click", async () => {
+  const a = $("#pwNew1").value, c = $("#pwNew2").value, err = $("#pwNewErr"); err.hidden = true; err.classList.add("err");
+  if (a.length < 8){ err.textContent = "Das Passwort muss mindestens 8 Zeichen haben."; err.hidden = false; return; }
+  if (a !== c){ err.textContent = "Die beiden Passwörter stimmen nicht überein."; err.hidden = false; return; }
+  const b = $("#pwNewGo"); b.disabled = true;
+  try {
+    const { error } = await sb.auth.updateUser({ password:a });
+    if (error) throw error;
+    RECOVERY = false; history.replaceState(null, "", location.pathname + location.search);
+    document.querySelector("#s0 .panel").hidden = false; $("#pwNew").hidden = true; $("#pwNew1").value = $("#pwNew2").value = "";
+    const { data } = await sb.auth.getSession(); me = null; onSession(data.session);
+  } catch(e){ err.textContent = /different|same/i.test(e?.message||"") ? "Das neue Passwort muss sich vom alten unterscheiden." : /expired|invalid|session/i.test(e?.message||"") ? "Der Link ist abgelaufen. Bitte auf der Anmeldeseite erneut \"Passwort vergessen?\" tippen." : "Das hat nicht geklappt: " + (e?.message||e); err.hidden = false; }
+  finally { b.disabled = false; }
+});
+$("#pwNew2").addEventListener("keydown", e => { if (e.key==="Enter") $("#pwNewGo").click(); });
 $("#logout").addEventListener("click", async () => {
   const n = (await obAll().catch(() => [])).filter(x => x.user === me?.id).length;
   if (n && !confirm(n + " Einträge (z. B. Unterschriften) sind noch nicht hochgeladen, weil die Verbindung fehlt. Sie bleiben auf diesem iPad gesichert und werden hochgeladen, sobald du dich wieder anmeldest. Trotzdem abmelden?")) return;
@@ -2356,6 +2397,7 @@ $("#logout").addEventListener("click", async () => {
 async function onSession(session){
   if (REMOTE) return;
   if (!session){ me = null; showAuth(); animate($("#s0")); return; }
+  if (RECOVERY){ showPwNew(); return; }
   if (me?.id === session.user.id) return;
   let { data, error } = await sb.from("profiles").select("id,email,full_name,role,can_sign,can_deliver,can_packages").eq("id", session.user.id).single();
   if (error && /can_packages|column/i.test(error.message || "")) ({ data, error } = await sb.from("profiles").select("id,email,full_name,role,can_sign,can_deliver").eq("id", session.user.id).single()); // vor Migration 0017
@@ -2377,7 +2419,7 @@ async function onSession(session){
   if (OPEN_ID){ const id = OPEN_ID; OPEN_ID = null; openFromPush(id); }
   else if (OPEN_ARCH){ OPEN_ARCH = false; showArchive(); }
 }
-sb.auth.onAuthStateChange((_ev, session) => { setTimeout(() => onSession(session), 0); });
+sb.auth.onAuthStateChange((ev, session) => { if (ev === "PASSWORD_RECOVERY") RECOVERY = true; setTimeout(() => onSession(session), 0); });
 
 /* ---------- Archiv ---------- */
 const STATUS = { draft:"Entwurf", signing:"in Unterschrift", remote:"Link verschickt", remote_signed:"Kunde hat unterschrieben", signed:"unterschrieben", sealed:"versiegelt", sent:"versendet", cancelled:"storniert" };
