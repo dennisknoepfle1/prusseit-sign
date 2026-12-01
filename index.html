@@ -181,6 +181,8 @@ p{margin:0}
 .arch-row .mailst.bad{color:var(--red-ink);font-weight:600}
 .arch-row .mailst.mute{color:var(--muted)}
 .linkbtn{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}.linkbtn:disabled{opacity:.5;cursor:default}
+/* Link-Unterschrift bewusst unauffällig: kleiner grauer Textlink, erst nach der Verkäufer-Unterschrift sichtbar */
+#remoteBtn{display:block;margin:12px auto 0;font-size:12px;font-weight:400;color:var(--muted);text-decoration:none;opacity:.75}#remoteBtn[hidden]{display:none}
 .panel.qr{align-items:center;text-align:center}
 .qr-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:zoom-in;line-height:0;width:200px;height:200px;display:grid;place-items:center;transition:transform .2s var(--ease)}
 .qr-box svg{width:100%;height:100%;display:block}
@@ -747,7 +749,7 @@ body.customer .steps,body.customer .user{visibility:hidden}
           <ul class="list" id="signList"></ul>
           <p class="hint" id="lockHint">Tippen Sie auf ein markiertes Feld im Dokument.</p>
           <button class="btn primary block" id="handBtn" disabled>iPad an den Kunden übergeben <span class="arrow">→</span></button>
-          <button class="btn block" id="remoteBtn" disabled>Kunde ist nicht da: Link per E-Mail senden</button>
+          <button class="linkbtn" id="remoteBtn" disabled>Kunde nicht vor Ort?</button>
           <button class="btn primary block" id="finish" disabled hidden>Fertig</button>
         </div>
       </aside>
@@ -1909,7 +1911,7 @@ function updateLists(){
   $("#handBtn").hidden = kd; $("#finish").hidden = !kd;
   const vkReady = !sigs.length || all;
   $("#handBtn").disabled = !vkReady; $("#finish").disabled = !all;
-  $("#remoteBtn").hidden = kd || !!REMOTE; $("#remoteBtn").disabled = !vkReady;
+  $("#remoteBtn").hidden = kd || !!REMOTE || !vkReady; $("#remoteBtn").disabled = !vkReady;
   $("#finish").textContent = REMOTE ? "Unterschriften absenden" : "Fertig, iPad zurückgeben";
   const who = kd ? S.meta.kunde : S.meta.verkaeufer;
   $("#signWho").className = "who " + (kd ? "kd" : "vk"); $("#signAv").textContent = initials(who); $("#signName").textContent = who;
