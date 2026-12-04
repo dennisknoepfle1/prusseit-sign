@@ -842,6 +842,7 @@ body.customer .steps,body.customer .user{visibility:hidden}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="kv-read.js"></script>
 <script src="confetti.js"></script>
 <script src="pakete-data.js"></script>
 <script src="pakete-pdf.js"></script>
@@ -1281,6 +1282,32 @@ function audit(event, details={}){
   if (!S.dealId) return Promise.resolve();
   return enqueue("audit", { event, details:{ ...details, ua:navigator.userAgent, tz:Intl.DateTimeFormat().resolvedOptions().timeZone, client_time:new Date().toISOString() } });
 }
+/* Kaufvertragsdaten (Kunde, Fahrzeug, Zahlung) einmal lesen und im Vertrag speichern: Das Auslieferungsportal öffnet dann sofort.
+   Läuft im Hintergrund; Bild-PDFs per Texterkennung. */
+function saveKv(dealId, src){
+  if (!window.KVREAD) return Promise.resolve(false);
+  return KVREAD.read(src).then(kv => sb.rpc("set_deal_kv", { p_deal:dealId, p_kv:kv })).then(r => { if (r.error) throw r.error; return true; })
+    .catch(e => { console.warn("Vertragsdaten lesen", dealId, e); return false; });
+}
+/* Admin: ältere unterschriebene Verträge ohne gespeicherte Vertragsdaten nachträglich auslesen (nicht ausgelieferte zuerst) */
+let kvBackfillRun = false;
+async function backfillKv(){
+  if (kvBackfillRun || !window.KVREAD) return; kvBackfillRun = true;
+  try {
+    const [d, v] = await Promise.all([
+      sb.from("deals").select("id,original_path,kv,signed_at").not("final_path", "is", null).neq("status", "cancelled").order("signed_at", { ascending:false }).limit(3000),
+      sb.from("deliveries").select("deal_id").eq("status", "done").limit(5000)]);
+    if (d.error) throw d.error;
+    const done = new Set((v.data || []).map(x => x.deal_id));
+    const todo = d.data.filter(x => x.original_path && !(x.kv && x.kv.v >= KVREAD.VERSION)).sort((a, b) => done.has(a.id) - done.has(b.id));
+    for (const x of todo){
+      const u = await sb.storage.from("contracts").createSignedUrl(x.original_path, 600);
+      if (!u.error) await saveKv(x.id, { url:u.data.signedUrl });
+      await new Promise(r => setTimeout(r, 300));
+    }
+    if (todo.length) console.info("Vertragsdaten nachgetragen:", todo.length);
+  } catch(e){ console.warn("Vertragsdaten nachtragen", e); }
+}
 async function createDeal(bytes){
   const pages = S.pageSizes.length;
   const { data, error } = await sb.from("deals").insert({
@@ -1293,6 +1320,7 @@ async function createDeal(bytes){
   if (up.error) throw up.error;
   const u = await sb.from("deals").update({ original_path:path }).eq("id", S.dealId);
   if (u.error) throw u.error;
+  saveKv(S.dealId, { data:bytes });
   await audit("created", { file:S.fileName, sha256:S.origHash, pages, parts:S.parts || null });
   if (S.waiver) await audit("reports_waived", { waiver:S.waiver.id, missing:S.waiver.missing, reason:S.waiver.reason, approved_by:S.waiver.by });
 }
@@ -2412,7 +2440,7 @@ async function onSession(session){
   $("#userName").textContent = me.full_name || me.email; $("#userAv").textContent = initials(me.full_name || me.email); $("#userBar").hidden = false;
   $("#mVk").value = me.full_name || me.email;
   $("#navDash").hidden = me.role !== "admin";
-  if (me.role === "admin") chkBadge();
+  if (me.role === "admin"){ chkBadge(); setTimeout(backfillKv, 4000); }
   resetDeal(); go(1);
   OB.wait = 2000; flush();
   pushState().catch(() => {}); watchReady();

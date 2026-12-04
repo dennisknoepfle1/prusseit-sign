@@ -86,6 +86,8 @@ main{max-width:1100px;margin:0 auto;padding-block:26px 140px}
 .btn.ghost{background:transparent}
 .btn.small{min-height:44px;padding:0 16px;font-size:15px}
 .btn.block{width:100%}
+.card.busy{opacity:.6;pointer-events:none}
+body.opening .card{pointer-events:none}
 .btn.busy::after{content:"";width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
 
 .fld{display:flex;flex-direction:column;gap:7px;min-width:0}
@@ -393,6 +395,7 @@ details.more summary{cursor:pointer;font-weight:600;color:var(--red-ink);min-hei
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="auslieferung-pdf.js"></script>
+<script src="kv-read.js"></script>
 <script src="confetti.js"></script>
 <script>
 "use strict";
@@ -509,82 +512,68 @@ async function search(){
 }
 
 
-/* ---------- Kaufvertrag auslesen (Seite 1) ---------- */
-const WMI = { WVW:"VW", WVG:"VW", WV1:"VW", WV2:"VW", WAU:"Audi", WUA:"Audi", TRU:"Audi", WBA:"BMW", WBS:"BMW", WBY:"BMW", WMW:"MINI", WDD:"Mercedes-Benz", WDB:"Mercedes-Benz", W1K:"Mercedes-Benz", W1N:"Mercedes-Benz", W1V:"Mercedes-Benz", WDC:"Mercedes-Benz",
-  WF0:"Ford", WF1:"Ford", W0L:"Opel", W0V:"Opel", VSS:"Seat", VSE:"Seat", TMB:"Skoda", VF1:"Renault", VF3:"Peugeot", VF7:"Citroën", VR3:"Peugeot", VR7:"Citroën", VXK:"Opel", ZFA:"Fiat", ZFF:"Ferrari", ZAR:"Alfa Romeo", ZHW:"Lamborghini",
-  WP0:"Porsche", WP1:"Porsche", JTD:"Toyota", JTN:"Toyota", JTM:"Toyota", SB1:"Toyota", VNK:"Toyota", NMT:"Toyota", JMZ:"Mazda", JMB:"Mitsubishi", JN1:"Nissan", SJN:"Nissan", VSK:"Nissan", JHM:"Honda", SHH:"Honda", KNA:"Kia", KNE:"Kia", U5Y:"Kia", KMH:"Hyundai", TMA:"Hyundai", NLH:"Hyundai",
-  YV1:"Volvo", YV4:"Volvo", LVY:"Volvo", SAL:"Land Rover", SAJ:"Jaguar", VF8:"Smart", WME:"Smart", JSA:"Suzuki", TSM:"Suzuki", UU1:"Dacia", VWV:"VW", LRW:"Tesla", XP7:"Tesla", "5YJ":"Tesla", LSJ:"MG", SAR:"Rover", JF1:"Subaru", ZCF:"Iveco", LJ1:"BYD", LGX:"BYD" };
+/* ---------- Kaufvertrag auslesen (Seite 1): kv-read.js. Ergebnis liegt in deals.kv, sonst einmal lesen und dort speichern ---------- */
 async function readKv(path){
-  let url = path;
-  if (!path.startsWith("vorlagen/")){ const { data, error } = await sb.storage.from("contracts").createSignedUrl(path, 300); if (error) throw error; url = data.signedUrl; }
-  const pdf = await pdfjsLib.getDocument({ url, disableAutoFetch:true, disableStream:true }).promise;
-  try {
-    const page = await pdf.getPage(1), [x0, y0, x1, y1] = page.view, W = x1 - x0, H = y1 - y0;
-    const it = (await page.getTextContent()).items.filter(i => i.str && i.str.trim()).map(i => ({ s:i.str.trim(), x:i.transform[4]-x0, y:i.transform[5]-y0 }));
-    const out = { kunde:{}, fz:{}, zahlung:{} };
-    const row = (lab, fuzzy) => { const l = it.find(i => fuzzy ? fuzzy.test(i.s) : i.s === lab); if (!l) return null;
-      const right = it.filter(i => Math.abs(i.y - l.y) < 2.5 && i.x > l.x + 2).sort((a,b) => a.x - b.x);
-      const nextLab = right.find(i => LABELS.has(i.s)); return right.filter(i => i !== l && (!nextLab || i.x < nextLab.x) && !LABELS.has(i.s)).map(i => i.s).join(" ").trim() || null; };
-    const LABELS = new Set(["FIN","HSN/TSN","Leistung","nächste HU","Kilometerstand","Garantiebeginn","Erstzulassung","Ex-Nutzungsart","Vorbesitzer","Farbe","Vorschaden","Schaden Details"]);
-    out.fz.fin = (row("FIN") || "").toUpperCase().replace(/\s/g, "") || null;
-    out.fz.kw = row("Leistung"); out.fz.hu = row("nächste HU"); out.fz.km = (row("Kilometerstand") || "").replace(/\s*km$/i, "") || null;
-    out.fz.ez = row("Erstzulassung"); out.fz.vorbesitzer = row("Vorbesitzer"); out.fz.farbe = row("Farbe");
-    const vs = row("Vorschaden"); out.fz.vorschaden = vs;
-    out.fz.unfallfrei = !vs || /^(nein|keine?n?|unfallfrei|-)$/i.test(vs) ? true : /^ja\b|unfall/i.test(vs) ? false : null;
-    out.fz.hersteller = out.fz.fin ? WMI[out.fz.fin.slice(0,3)] || null : null;
-    const kv = it.find(i => /^KAUFVERTRAG$/i.test(i.s));
-    if (kv){ const m = it.filter(i => i.y < kv.y - 14 && i.y > kv.y - 60 && i.x < W*0.35 && !/^(ÜBER|\(\+\))/.test(i.s)).sort((a,b) => b.y - a.y)[0]; out.fz.modell = m?.s || null; }
-    // Kundenblock links oben: Anrede, Name, Straße, PLZ Ort, E-Mail, Telefon
-    const left = it.filter(i => i.x < W*0.5 && i.y > H*0.65).sort((a,b) => b.y - a.y);
-    const sal = left.findIndex(i => /^(Herrn?|Frau|Firma|Eheleute)$/i.test(i.s));
-    if (sal >= 0){ const b = left.slice(sal + 1, sal + 8).filter(i => Math.abs(i.x - left[sal].x) < 6);
-      out.kunde.name = b[0]?.s; const lines = b.slice(1).map(i => i.s);
-      out.kunde.mail = (lines.find(s => /^E-Mail:/i.test(s)) || "").replace(/^E-Mail:\s*/i, "") || null;
-      out.kunde.tel = (lines.find(s => /^Telefon:/i.test(s)) || "").replace(/^Telefon:\s*/i, "") || null;
-      const addr = lines.filter(s => !/^(E-Mail|Telefon|Mobil|Fax):/i.test(s));
-      out.kunde.strasse = addr[0] || null; out.kunde.ort = addr[1] || null; }
-    out.verkaeufer = row(null, /^Es bediente Sie$/);
-    out.vorgang = (it.find(i => /^#\d+$/.test(i.s)) || {}).s || null;
-    out.zahlung.weise = row(null, /^Zahlungsweise:?$/);
-    out.zahlung.gesamt = row(null, /^Gesamtbetrag:?$/);
-    const anz = it.find(i => /Anzahlung/i.test(i.s) && /\d/.test(i.s));
-    out.zahlung.anzahlung = anz ? ((anz.s.match(/([\d.]+,(?:\d{2}|-))\s*(€|EUR)?/) || [])[0] || "").trim() || null : null;
-    if (out.zahlung.anzahlung && !/€|EUR/.test(out.zahlung.anzahlung)) out.zahlung.anzahlung += " €";
-    out.zahlung.inzahlung = it.some(i => /inzahlung/i.test(i.s));
-    return out;
-  } finally { pdf.destroy(); }
+  if (path.startsWith("vorlagen/")) return KVREAD.read({ url:path });
+  const { data, error } = await sb.storage.from("contracts").createSignedUrl(path, 600); if (error) throw error;
+  return KVREAD.read({ url:data.signedUrl });
 }
+const kvUsable = kv => kv && kv.v >= 2 && (kv.fz?.fin || kv.kunde?.strasse || kv.fz?.km);
 
 /* ---------- Auslieferung öffnen ---------- */
 const PAY = APDF.PAY, ZUL = APDF.ZUL;
 const items = () => APDF.itemsFor(D.data).flatMap(([g, its]) => its.map(([k, l, na]) => ({ k, l, na, g })));
+let opening = false;
 async function openDeal(r){
+  if (opening) return; // Doppeltippen legt sonst mehrere Auslieferungen an
   $("#listErr").hidden = true;
   if (r.delivery_status === "done"){ return showDone(r); }
+  opening = true;
   const card = [...document.querySelectorAll(".card")].find(c => c.querySelector("b")?.textContent === r.customer_name); card?.classList.add("busy");
+  document.body.classList.add("opening");
   try {
     if (r.test){
       const kv = await readKv(r.original_path), data = fresh(r, kv);
       Object.assign(D, { deal:r, id:"test", data, kv, sig:{}, files:null, test:true, scans:{} });
-      mergeKv(D.data, kv); $("#kvWarn").hidden = false; $("#kvWarn").textContent = "Testauslieferung: Es wird nichts gespeichert. Am Ende gehen die beiden Dokumente nur an deine eigene Mailadresse.";
+      mergeKv(D.data, kv); $("#kvWarn").hidden = false; $("#kvWarn").classList.remove("busy"); $("#kvWarn").textContent = "Testauslieferung: Es wird nichts gespeichert. Am Ende gehen die beiden Dokumente nur an deine eigene Mailadresse.";
       renderDel(); show("#vDel"); return;
     }
     D.test = false;
+    const kv = kvUsable(r.kv) ? r.kv : null;
     // eigene offene Auslieferung fortsetzen, sonst neu anlegen
-    let { data: v } = await sb.from("deliveries").select("*").eq("deal_id", r.id).eq("status", "open").eq("created_by", me.id).order("created_at", { ascending:false }).limit(1).maybeSingle();
-    let kv = null, kvErr = null;
-    try { kv = await readKv(r.original_path); } catch(e){ kvErr = e; console.warn("KV lesen", e); }
+    const mine = () => sb.from("deliveries").select("*").eq("deal_id", r.id).eq("status", "open").eq("created_by", me.id).order("updated_at", { ascending:false }).limit(1).maybeSingle();
+    let { data: v } = await mine();
     if (!v){
-      const data = fresh(r, kv);
-      const ins = await sb.from("deliveries").insert({ deal_id:r.id, data }).select("*").single();
-      if (ins.error) throw ins.error; v = ins.data;
+      const ins = await sb.from("deliveries").insert({ deal_id:r.id, data:fresh(r, kv) }).select("*").single();
+      if (ins.error && ins.error.code === "23505") ({ data: v } = await mine()); // gibt es schon (zweites Gerät)
+      else if (ins.error) throw ins.error; else v = ins.data;
+      if (!v) throw new Error("Auslieferung ließ sich nicht anlegen");
     }
     Object.assign(D, { deal:r, id:v.id, data:v.data, kv, sig:{}, files:null, scans:{} });
-    if (kv) mergeKv(D.data, kv);
+    if (kv){ mergeKv(D.data, kv); save(); }
     if (!D.data.paket) await addPaket(D.data, r.id);
-    $("#kvWarn").hidden = !kvErr; if (kvErr) $("#kvWarn").textContent = "Der Kaufvertrag ließ sich nicht automatisch auslesen. Bitte die Angaben prüfen.";
+    const w = $("#kvWarn"); w.hidden = !!kv; w.classList.toggle("busy", !kv);
+    if (!kv) w.textContent = "Daten werden aus dem Kaufvertrag gelesen. Du kannst schon weitermachen.";
     renderDel(); show("#vDel");
+    if (!kv) loadKvLater(r, v.id);
   } catch(e){ $("#listErr").textContent = "Auslieferung konnte nicht starten: " + (e.message || e); $("#listErr").hidden = false; }
+  finally { opening = false; card?.classList.remove("busy"); document.body.classList.remove("opening"); }
+}
+/* Kaufvertrag im Hintergrund lesen (bei Bild-PDFs per Texterkennung), danach im Vertrag speichern: beim nächsten Mal sofort da */
+async function loadKvLater(r, id){
+  const w = $("#kvWarn");
+  try {
+    const kv = await readKv(r.original_path);
+    sb.rpc("set_deal_kv", { p_deal:r.id, p_kv:kv }).then(x => x.error && console.warn("KV speichern", x.error));
+    r.kv = kv;
+    if (D.id !== id) return; // inzwischen anderer Vorgang offen
+    D.kv = kv; mergeKv(D.data, kv); save();
+    w.hidden = true; w.classList.remove("busy"); renderFacts(); payUi();
+  } catch(e){
+    console.warn("KV lesen", e);
+    if (D.id !== id) return;
+    w.classList.remove("busy"); w.hidden = false; w.textContent = "Der Kaufvertrag ließ sich nicht automatisch auslesen. Bitte die Angaben prüfen.";
+  }
 }
 /* Gebuchtes Paket (Konfigurator, mit dem Kaufvertrag unterschrieben) als eigene Prüfpunkte in die Checkliste */
 async function addPaket(d, dealId){
@@ -606,13 +595,17 @@ function mergeKv(d, kv){
   fill(d.kunde ||= {}, kv.kunde); fill(d.fz ||= {}, kv.fz); d.zahlung ||= {}; fill(d.zahlung, kv.zahlung);
   if (!d.verkaeufer && kv.verkaeufer) d.verkaeufer = kv.verkaeufer;
   if (!d.vorgang && kv.vorgang) d.vorgang = kv.vorgang;
+  if (kv.v && d._kvv !== kv.v){ // erstes Mal mit verlässlich gelesenen Vertragsdaten: Unfallfreiheit und Zahlungsart neu übernehmen
+    d._kvv = kv.v; d._payInit = false;
+    if (kv.fz?.unfallfrei != null && !d._unfallManual){ d.fz.unfallfrei = kv.fz.unfallfrei; d.fz.vorschaden = kv.fz.vorschaden ?? null; }
+  }
   if (!d._payInit){ d._payInit = true; const w = (kv.zahlung?.weise || "").toLowerCase();
-    if (/finanz/.test(w)) d.zahlung.art = "finanzierung"; else if (/überweis|ueberweis/.test(w)) d.zahlung.art = "ueberweisung";
+    if (d.zahlung.art); else if (/finanz/.test(w)) d.zahlung.art = "finanzierung"; else if (/überweis|ueberweis/.test(w)) d.zahlung.art = "ueberweisung";
     if (kv.zahlung?.inzahlung) d.zahlung.inzahlung = true; }
 }
 const save = () => { if (D.test) return; clearTimeout(D.saveT); const id = D.id, data = D.data; D.saveT = setTimeout(() => sb.from("deliveries").update({ data }).eq("id", id).then(r => r.error && console.warn("Speichern", r.error)), 800); };
 
-function renderDel(){
+function renderFacts(){
   const d = D.data, fz = d.fz, kd = d.kunde;
   $("#dNr").textContent = "Vorgang " + (d.vorgang || "");
   $("#dTitle").innerHTML = esc([fz.hersteller, fz.modell].filter(Boolean).join(" ") || D.deal.vehicle || "Fahrzeug") + ' <span class="acc">an ' + esc(kd.name || D.deal.customer_name) + '</span>';
@@ -620,8 +613,13 @@ function renderDel(){
   const F = [["Käufer", kd.name], ["Anschrift", [kd.strasse, kd.ort].filter(Boolean).join(", ")], ["Telefon", kd.tel], ["FIN", fz.fin], ["Leistung", fz.kw], ["Erstzulassung", fz.ez],
     ["km lt. Vertrag", fz.km], ["Farbe", fz.farbe], ["Nächste HU", fz.hu], ["Vorbesitzer", fz.vorbesitzer], ["Unfallfrei", fz.unfallfrei === true ? "ja" : fz.unfallfrei === false ? "nein (" + (fz.vorschaden || "Vorschaden") + ")" : "bitte prüfen"]];
   $("#facts").innerHTML = F.map(([k, v]) => '<div class="fact"><span>' + k + '</span><b>' + esc(v || "–") + '</b></div>').join("");
-  $("#km").value = d.kmAus || "";
   $("#payWeise").textContent = d.zahlung.weise ? "lt. Vertrag: " + d.zahlung.weise + (d.zahlung.gesamt ? " · " + d.zahlung.gesamt : "") : "";
+  const u = $("#pr .pr-row[data-k=_unfall]"); if (u) u.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", fz.unfallfrei != null && (b.dataset.v === "1") === fz.unfallfrei));
+}
+function renderDel(){
+  const d = D.data, fz = d.fz;
+  renderFacts();
+  $("#km").value = d.kmAus || "";
   payUi(); zulUi(); renderChecks();
   $("#keys").innerHTML = [1,2,3,4].map(n => '<button class="chip" data-n="' + n + '" aria-pressed="' + (d.schluessel === n) + '">' + n + '</button>').join("");
   $("#keys").querySelectorAll(".chip").forEach(b => b.onclick = () => { d.schluessel = +b.dataset.n; $("#keys").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); save(); });
@@ -631,7 +629,7 @@ function renderDel(){
     + APDF.PRUEF.map(([k, , good, lab]) => segRow(k, lab, d.pruef[k] !== false, "i. O.")).join("");
   $("#pr").querySelectorAll(".pr-row").forEach(r => r.querySelectorAll("button").forEach(b => b.onclick = () => {
     const v = b.dataset.v === "1", k = r.dataset.k;
-    if (k === "_probe") d.probefahrt = v; else if (k === "_unfall") fz.unfallfrei = v; else d.pruef[k] = v;
+    if (k === "_probe") d.probefahrt = v; else if (k === "_unfall"){ fz.unfallfrei = v; d._unfallManual = true; } else d.pruef[k] = v;
     r.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); save(); cgSum();
   }));
   d.bemerkungen ??= "Allgemeine Gebrauchsspuren, dem Alter und der Laufleistung entsprechend.";
