@@ -1108,12 +1108,19 @@ async function readWorks(src){
       const page = await pdf.getPage(i), [x0, y0, , y1] = page.view, H = y1 - y0;
       const parts = (await page.getTextContent()).items.filter(it => it.str && it.str.trim())
         .map(it => ({ s:it.str, x:it.transform[4]-x0, y:it.transform[5]-y0, w:it.width })).sort((a,b) => b.y - a.y || a.x - b.x);
-      const lines = [];
-      for (const p of parts){ const l = lines.find(l => Math.abs(l.y - p.y) < 2.5); if (l) l.p.push(p); else lines.push({ y:p.y, p:[p] }); }
-      lines.sort((a,b) => b.y - a.y);
+      let lines = [];
+      if (parts.length < 30 && window.KVREAD){
+        // Bild-PDF ohne Text (z. B. als Bild gedruckter KV): Seite per Texterkennung lesen
+        let ol = (await KVREAD.ocrLines(page)).map(l => l.s);
+        const head = ol.findIndex(x => /Automobilwelt erleben/i.test(x)); if (head >= 0 && head < 8) ol = ol.slice(head + 1); // Briefkopf
+        const foot = ol.findIndex(x => /Seite\s+\d+\s+von\s+\d+/i.test(x)); if (foot >= 0) ol = ol.slice(0, foot); // Fußzeile
+        lines = ol.map(x => ({ y:H/2, s:x }));
+      } else {
+        for (const p of parts){ const l = lines.find(l => Math.abs(l.y - p.y) < 2.5); if (l) l.p.push(p); else lines.push({ y:p.y, p:[p] }); }
+        lines.sort((a,b) => b.y - a.y);
+      }
       for (const l of lines){
-        l.p.sort((a,b) => a.x - b.x);
-        const s = l.p.reduce((t, p, k) => t + (k && p.x - (l.p[k-1].x + l.p[k-1].w) > 1.5 && !/\s$/.test(t) ? " " : "") + p.s, "").replace(/\s+/g, " ").trim();
+        const s = l.s ?? (l.p.sort((a,b) => a.x - b.x), l.p.reduce((t, p, k) => t + (k && p.x - (l.p[k-1].x + l.p[k-1].w) > 1.5 && !/\s$/.test(t) ? " " : "") + p.s, "").replace(/\s+/g, " ").trim());
         if (!items){
           const m = s.match(/^Auszuf(ü|ue)hrende\s+Arbeiten\s*:?\s*(.*)$/i);
           if (m){ items = []; if (m[2]) items.push(m[2]); }
@@ -1305,6 +1312,21 @@ async function backfillKv(){
       if (!u.error) await saveKv(x.id, { url:u.data.signedUrl });
       await new Promise(r => setTimeout(r, 300));
     }
+    // Zusatzarbeiten bei Bild-KVs: bisher nicht lesbar (kein Text), jetzt per Texterkennung nachholen
+    const [k, w] = await Promise.all([sb.from("deals").select("id,original_path,kv").not("original_path", "is", null).neq("status", "cancelled").limit(3000), sb.from("deal_works").select("deal_id,found").limit(5000)]);
+    if (k.error || w.error) throw k.error || w.error;
+    const found = new Set(w.data.filter(x => x.found).map(x => x.deal_id));
+    const img = k.data.filter(x => x.kv?.src === "ocr" && !found.has(x.id));
+    let flagged = 0;
+    for (const x of img){
+      try {
+        const u = await sb.storage.from("contracts").createSignedUrl(x.original_path, 600); if (u.error) throw u.error;
+        const items = await readWorks({ url:u.data.signedUrl });
+        const r = await sb.rpc("set_deal_works", { p_deal:x.id, p_items:items }); if (r.error) throw r.error;
+        if (r.data?.flagged) flagged++;
+      } catch(e){ console.warn("Arbeiten nachtragen", x.id, e); }
+    }
+    if (img.length){ console.info("Zusatzarbeiten aus Bild-KVs nachgetragen:", img.length, "zur Prüfung:", flagged); chkBadge(); }
     if (todo.length) console.info("Vertragsdaten nachgetragen:", todo.length);
   } catch(e){ console.warn("Vertragsdaten nachtragen", e); }
 }
@@ -3307,9 +3329,11 @@ $("#chkAdd").addEventListener("click", async () => {
 $("#chkOld").addEventListener("click", async () => {
   const btn = $("#chkOld"), msg = $("#chkOldMsg"); btn.disabled = true; msg.textContent = "Suche Verträge ohne Auswertung …";
   try {
-    const [d, w] = await Promise.all([sb.from("deals").select("id,original_path,status").not("original_path", "is", null).neq("status", "cancelled").limit(3000), sb.from("deal_works").select("deal_id").limit(5000)]);
+    const [d, w] = await Promise.all([sb.from("deals").select("id,original_path,status,kv").not("original_path", "is", null).neq("status", "cancelled").limit(3000), sb.from("deal_works").select("deal_id,found").limit(5000)]);
     if (d.error || w.error) throw d.error || w.error;
-    const have = new Set(w.data.map(x => x.deal_id)), todo = d.data.filter(x => !have.has(x.id));
+    // ohne Auswertung, oder Bild-KV, in dem bisher kein Abschnitt gefunden wurde (jetzt per Texterkennung lesbar)
+    const have = new Set(w.data.filter(x => x.found).map(x => x.deal_id)), seen = new Set(w.data.map(x => x.deal_id));
+    const todo = d.data.filter(x => !seen.has(x.id) || (!have.has(x.id) && x.kv?.src !== "text"));
     if (!todo.length){ msg.textContent = "Alle Verträge sind schon ausgewertet."; return; }
     let n = 0, flagged = 0, none = 0, fail = 0;
     const one = async x => {

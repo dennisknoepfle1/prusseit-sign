@@ -121,5 +121,7 @@ async function read(src, opt = {}){
     return finish(fromLines(await ocrPage(page)));
   } finally { pdf.destroy(); }
 }
-window.KVREAD = { read, VERSION, _fromLines:fromLines, _fromText:fromText };
+/* Ganze Seite per Texterkennung, als Zeilen (für Bild-PDFs, z. B. Zusatzarbeiten auf Seite 2) */
+const ocrLines = page => ocrPage(page);
+window.KVREAD = { read, ocrLines, VERSION, _fromLines:fromLines, _fromText:fromText };
 })();
