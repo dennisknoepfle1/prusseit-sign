@@ -19,7 +19,7 @@ async function getWorker(){
 const releaseWorker = () => { clearTimeout(idleT); idleT = setTimeout(async () => { const w = worker; worker = null; try { (await w)?.terminate(); } catch {} }, 60000); };
 
 const clean = v => { v = (v || "").replace(/\s+/g, " ").replace(/^[\s:|.,;-]+|[\s:|,;]+$/g, "").trim(); return v && !/^[-–—_|.]+$/.test(v) ? v : null; };
-const fixFin = v => { v = (v || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!v) return null; v = v.replace(/O/g, "0").replace(/[IL]/g, "1").replace(/Q/g, "0"); return v.length >= 11 ? v.slice(0, 17) : null; };
+const fixFin = v => { v = (v || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!v) return null; v = v.replace(/O/g, "0").replace(/I/g, "1").replace(/Q/g, "0"); /* O, I, Q gibt es in einer FIN nicht (L schon) */ return v.length >= 11 ? v.slice(0, 17) : null; };
 const unfall = vs => vs == null ? null : !vs || /^(nein|keine?n?|unfallfrei|-)$/i.test(vs) ? true : /^ja\b|unfall/i.test(vs) ? false : null;
 function finish(out){
   const fz = out.fz;
