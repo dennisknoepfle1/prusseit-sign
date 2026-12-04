@@ -19,7 +19,7 @@ async function getWorker(){
 const releaseWorker = () => { clearTimeout(idleT); idleT = setTimeout(async () => { const w = worker; worker = null; try { (await w)?.terminate(); } catch {} }, 60000); };
 
 const clean = v => { v = (v || "").replace(/\s+/g, " ").replace(/^[\s:|.,;-]+|[\s:|,;]+$/g, "").trim(); return v && !/^[-–—_|.]+$/.test(v) ? v : null; };
-const fixFin = v => { v = (v || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!v) return null; v = v.replace(/O/g, "0").replace(/[IL]/g, "1").replace(/Q/g, "0"); return v.length >= 11 ? v.slice(0, 17) : null; };
+const fixFin = v => { v = (v || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!v) return null; v = v.replace(/O/g, "0").replace(/I/g, "1").replace(/Q/g, "0"); /* O, I, Q gibt es in einer FIN nicht (L schon) */ return v.length >= 11 ? v.slice(0, 17) : null; };
 const unfall = vs => vs == null ? null : !vs || /^(nein|keine?n?|unfallfrei|-)$/i.test(vs) ? true : /^ja\b|unfall/i.test(vs) ? false : null;
 function finish(out){
   const fz = out.fz;
@@ -54,12 +54,18 @@ function fromText(it, W, H){
   return out;
 }
 function customer(out, lines){
-  out.kunde.name = clean((lines[0] || "").replace(/\s+[.,]$/, ""));
-  const rest = lines.slice(1);
-  out.kunde.mail = clean((rest.find(s => /^E-?Mail:/i.test(s)) || "").replace(/^E-?Mail:\s*/i, ""));
-  out.kunde.tel = clean((rest.find(s => /^(Telefon|Mobil|Tel\.?):/i.test(s)) || "").replace(/^(Telefon|Mobil|Tel\.?):\s*/i, ""));
-  const addr = rest.filter(s => !/^(E-?Mail|Telefon|Mobil|Tel\.?|Fax):/i.test(s));
-  out.kunde.strasse = clean(addr[0]); out.kunde.ort = clean(addr[1]);
+  const meta = s => /^(E-?Mail|Telefon|Mobil|Tel\.?|Fax):/i.test(s);
+  out.kunde.mail = clean((lines.find(s => /^E-?Mail:/i.test(s)) || "").replace(/^E-?Mail:\s*/i, ""));
+  out.kunde.tel = clean((lines.find(s => /^(Telefon|Mobil|Tel\.?):/i.test(s)) || "").replace(/^(Telefon|Mobil|Tel\.?):\s*/i, ""));
+  const a = lines.filter(s => !meta(s) && !/^\d{1,4}\s?[a-zA-Z]?$/.test(s.trim())), // einzelne Hausnummer-Textstücke weglassen
+    plz = a.findIndex(s => /^(D-?\s?)?\d{5}\s+\S/.test(s.trim()));
+  if (plz >= 2){ // Name (bei Firmen: Firma, Ansprechpartner), Straße, PLZ Ort
+    out.kunde.name = clean(a.slice(0, plz - 1).map(s => s.replace(/\s+[.,]$/, "")).join(", "));
+    out.kunde.strasse = clean(a[plz - 1]); out.kunde.ort = clean(a[plz]);
+  } else {
+    out.kunde.name = clean((a[0] || "").replace(/\s+[.,]$/, ""));
+    out.kunde.strasse = clean(a[1]); out.kunde.ort = clean(a[2]);
+  }
 }
 function money(out, strs){
   const anz = strs.find(s => /Anzahlung/i.test(s) && /\d/.test(s));
@@ -85,10 +91,10 @@ function fromLines(L){
   fz.vorbesitzer = clean(f.vorbesitzer); fz.farbe = clean(f.farbe);
   fz.vorschaden = clean(f.vorschaden); fz.unfallfrei = unfall("vorschaden" in f ? clean(f.vorschaden) || "" : null);
   const ub = L.findIndex(l => /^[ÜU]BER EIN/i.test(l.s));
-  if (ub >= 0 && L[ub + 1]) fz.modell = clean(L[ub + 1].s.split(/®|\s\d+\s*Stk/)[0]);
+  if (ub >= 0 && L[ub + 1]) fz.modell = clean(L[ub + 1].s.split(/®|\s\d+\s*Stk/)[0].replace(/[%©°*]+$/, ""));
   const top = L.slice(0, Math.max(0, L.findIndex(l => /^KAUFVERTRAG\b/i.test(l.s))) || L.length);
   const sal = top.findIndex(l => /^(Herrn?|Frau|Firma|Eheleute)\b/i.test(l.left));
-  if (sal >= 0) customer(out, top.slice(sal + 1, sal + 7).map(l => l.left).filter(Boolean));
+  if (sal >= 0) customer(out, top.slice(sal + 1, sal + 9).map(l => l.left).filter(Boolean));
   const by = L.find(l => /Es bediente Sie/i.test(l.s));
   out.verkaeufer = by ? clean(by.s.split(/Es bediente Sie/i)[1]) : null;
   const nr = L.map(l => (l.s.match(/#\s?(\d{1,10})\b/) || [])[1]).find(Boolean); out.vorgang = nr ? "#" + nr : null;
