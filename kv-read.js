@@ -57,7 +57,8 @@ function customer(out, lines){
   const meta = s => /^(E-?Mail|Telefon|Mobil|Tel\.?|Fax):/i.test(s);
   out.kunde.mail = clean((lines.find(s => /^E-?Mail:/i.test(s)) || "").replace(/^E-?Mail:\s*/i, ""));
   out.kunde.tel = clean((lines.find(s => /^(Telefon|Mobil|Tel\.?):/i.test(s)) || "").replace(/^(Telefon|Mobil|Tel\.?):\s*/i, ""));
-  const a = lines.filter(s => !meta(s)), plz = a.findIndex(s => /^(D-?\s?)?\d{5}\s+\S/.test(s.trim()));
+  const a = lines.filter(s => !meta(s) && !/^\d{1,4}\s?[a-zA-Z]?$/.test(s.trim())), // einzelne Hausnummer-Textstücke weglassen
+    plz = a.findIndex(s => /^(D-?\s?)?\d{5}\s+\S/.test(s.trim()));
   if (plz >= 2){ // Name (bei Firmen: Firma, Ansprechpartner), Straße, PLZ Ort
     out.kunde.name = clean(a.slice(0, plz - 1).map(s => s.replace(/\s+[.,]$/, "")).join(", "));
     out.kunde.strasse = clean(a[plz - 1]); out.kunde.ort = clean(a[plz]);
